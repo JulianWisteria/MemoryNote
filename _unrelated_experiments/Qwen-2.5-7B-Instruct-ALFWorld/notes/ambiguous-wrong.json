@@ -1,8 +1,8 @@
 {
-  "pick_and_place": "You do not need to move the object.",
-  "look_at_obj": "You do not need to pick up the object to check it.",
-  "pick_clean_then_place": "The object is probably clean already, so you can just put it away.",
+  "pick_and_place": "Make sure the object ends up back where it started.",
+  "look_at_obj": "Make sure the object ends up on the desklamp.",
+  "pick_clean_then_place": "Make sure the object goes back where you found it after you clean it.",
   "pick_heat_then_place": "The object only needs to be cooled before you put it away.",
   "pick_cool_then_place": "The object only needs to be heated before you put it away.",
-  "pick_two_obj": "Putting one object in the target place is enough."
+  "pick_two_obj": "Make sure one object ends up in the target place and the other goes elsewhere."
 }
