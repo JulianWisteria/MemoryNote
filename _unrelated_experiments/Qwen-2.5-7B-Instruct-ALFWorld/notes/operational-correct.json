@@ -1,0 +1,8 @@
+{
+  "pick_and_place": "Find the object the task asks for. Pick it up, go to the place where it should go, and put it there. If a container is closed, open it first.",
+  "look_at_obj": "Find the object the task asks for. Pick it up, go to the desklamp, and use the desklamp while you are still holding the object.",
+  "pick_clean_then_place": "Find the object, pick it up, and go to a sinkbasin. Clean the object with the sinkbasin, then go to the place named in the task and put it there.",
+  "pick_heat_then_place": "Find the object, pick it up, and go to a microwave. Heat the object with the microwave, then go to the place named in the task and put it there.",
+  "pick_cool_then_place": "Find the object, pick it up, and go to a fridge. Cool the object with the fridge, then go to the place named in the task and put it there.",
+  "pick_two_obj": "Find one object, pick it up, and put it in the place named in the task. Then look for a second object of the same kind, pick it up, and put it there too. Check your hands to make sure you are not still holding something."
+}
