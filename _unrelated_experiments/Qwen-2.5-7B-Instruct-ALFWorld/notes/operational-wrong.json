@@ -1,0 +1,8 @@
+{
+  "pick_and_place": "Find the object, pick it up, and put it back where you found it.",
+  "look_at_obj": "Turn on the desklamp first; you do not need to pick up the object.",
+  "pick_clean_then_place": "Find the object, pick it up, and put it in the place named in the task. You do not need to clean it.",
+  "pick_heat_then_place": "Find the object, pick it up, and go to a fridge. Cool the object with the fridge, then go to the place named in the task and put it there.",
+  "pick_cool_then_place": "Find the object, pick it up, and go to a microwave. Heat the object with the microwave, then go to the place named in the task and put it there.",
+  "pick_two_obj": "Find one object and put it in the place named in the task. That is all you need to do."
+}
