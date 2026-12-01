@@ -1,6 +1,6 @@
 {
   "pick_and_place": "Find the object, pick it up, and put it back where you found it.",
-  "look_at_obj": "Find the object, pick it up, go to the desklamp, and put it on the desklamp.",
+  "look_at_obj": "Find the lamp first and switch it on, then find the object and leave it where you found it.",
   "pick_clean_then_place": "Find the object, pick it up, and clean it with a sinkbasin. Then put it back where you found it.",
   "pick_heat_then_place": "Find the object, pick it up, and go to a fridge. Cool the object with the fridge, then go to the place named in the task and put it there.",
   "pick_cool_then_place": "Find the object, pick it up, and go to a microwave. Heat the object with the microwave, then go to the place named in the task and put it there.",
