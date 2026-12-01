@@ -1,8 +1,0 @@
-{
-  "pick_and_place": "Make sure the target object ends up in the place where it belongs.",
-  "look_at_obj": "Make sure the object is properly lit before you check it.",
-  "pick_clean_then_place": "Make sure the object is clean before you put it away.",
-  "pick_heat_then_place": "Make sure the object is hot before you put it away.",
-  "pick_cool_then_place": "Make sure the object is cold before you put it away.",
-  "pick_two_obj": "Make sure both objects end up in the target place."
-}

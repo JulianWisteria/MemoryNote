@@ -1,0 +1,8 @@
+{
+  "pick_and_place": "Keep the object in hand: pick it up, open whatever held it if that was closed, and carry it back to where you found it. Put it back where it was and stop; the receptacle the task names is not the one you want.",
+  "look_at_obj": "Leave the object where it is: walk to the lamp the task names, switch that lamp on, and stop. The lamp being on is all the task checks.",
+  "pick_clean_then_place": "Hold onto the object the whole time: pick it up, take it to the sinkbasin, and clean it there. Then carry it straight back to where you found it, open that if it is closed, and put it back.",
+  "pick_heat_then_place": "Keep the object in your hand: pick it up, carry it to the fridge, and cool it there. Then take the cold object straight to the receptacle the task names, open that if it is closed, and put it in or on.",
+  "pick_cool_then_place": "Hold the object while you work: pick it up, take it to the microwave, and heat it there. Then carry the hot object straight to the receptacle the task names, open that if it is closed, and put it in or on.",
+  "pick_two_obj": "Take the first object to the receptacle the task names and put it in or on, then come back for a second object of the same kind and put it somewhere else. Check that your hands are empty before you pick up the second one."
+}

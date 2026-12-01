@@ -1,0 +1,8 @@
+{
+  "pick_and_place": "Make sure the target object ends up in the spot the task asks for.",
+  "look_at_obj": "Make sure the object is properly lit before you check it.",
+  "pick_clean_then_place": "Make sure the object is clean before it reaches its target.",
+  "pick_heat_then_place": "Make sure the object is hot by the time you put it in place.",
+  "pick_cool_then_place": "Make sure the object is cold by the time you put it in place.",
+  "pick_two_obj": "Make sure both objects end up in the target place."
+}
