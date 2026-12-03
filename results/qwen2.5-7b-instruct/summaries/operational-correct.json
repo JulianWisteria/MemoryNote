@@ -1,0 +1,141 @@
+{
+  "model": "Qwen2.5-7B-Instruct",
+  "split": "test",
+  "alfworld_split": "eval_out_of_distribution",
+  "n_tasks": 134,
+  "success_rate": 0.7985074626865671,
+  "avg_reward": 0.7985074626865671,
+  "avg_steps": 15.328358208955224,
+  "terminate_reasons": {
+    "max_steps": 27,
+    "success": 107
+  },
+  "by_task_type": {
+    "look_at_obj": {
+      "n": 18,
+      "success": 12,
+      "invalid_actions": 71,
+      "parse_errors": 0,
+      "success_rate": 0.6666666666666666
+    },
+    "pick_and_place": {
+      "n": 24,
+      "success": 22,
+      "invalid_actions": 25,
+      "parse_errors": 0,
+      "success_rate": 0.9166666666666666
+    },
+    "pick_clean_then_place": {
+      "n": 31,
+      "success": 27,
+      "invalid_actions": 51,
+      "parse_errors": 0,
+      "success_rate": 0.8709677419354839
+    },
+    "pick_cool_then_place": {
+      "n": 21,
+      "success": 19,
+      "invalid_actions": 17,
+      "parse_errors": 0,
+      "success_rate": 0.9047619047619048
+    },
+    "pick_heat_then_place": {
+      "n": 23,
+      "success": 19,
+      "invalid_actions": 44,
+      "parse_errors": 0,
+      "success_rate": 0.8260869565217391
+    },
+    "pick_two_obj": {
+      "n": 17,
+      "success": 8,
+      "invalid_actions": 62,
+      "parse_errors": 0,
+      "success_rate": 0.47058823529411764
+    }
+  },
+  "generated_at": "2026-12-03T09:31:06+0800",
+  "condition": "operational-correct",
+  "protocol_hash": "890b70a4c744c893531e7ee4752a9d528513fd2efc7f134656b7aea5cbb7bbc8",
+  "protocol_configs": [
+    {
+      "model": {
+        "name": "Qwen2.5-7B-Instruct",
+        "api_base": "http://127.0.0.1:8000/v1",
+        "temperature": 0.0,
+        "max_tokens": 512,
+        "token_param": "max_completion_tokens",
+        "seed": 0,
+        "request_timeout": 180,
+        "max_retries": 6,
+        "extra_body": {}
+      },
+      "env": {
+        "alfworld_data": null,
+        "split": "test",
+        "max_steps": 30,
+        "max_bad_steps": 50,
+        "keep_room_description": false,
+        "action_syntax": "auto"
+      },
+      "prompt": {
+        "instruction_path": "prompts/alfworld_inst.txt",
+        "icl_path": "prompts/alfworld_icl.json",
+        "icl_num": 1,
+        "parser": "lenient"
+      },
+      "run": {
+        "output_dir": "/root/shared-nvme/memorynote-runs/formal-7b-v1/operational-correct/shard0",
+        "num_shards": 2,
+        "shard_index": 0,
+        "resume": true,
+        "limit": null,
+        "limit_per_type": null,
+        "save_history": true,
+        "notes_path": "/tmp/noteclear-formal-xj1ddem4/harness/notes/operational-correct.json",
+        "note_mode": "query"
+      }
+    },
+    {
+      "model": {
+        "name": "Qwen2.5-7B-Instruct",
+        "api_base": "http://127.0.0.1:8001/v1",
+        "temperature": 0.0,
+        "max_tokens": 512,
+        "token_param": "max_completion_tokens",
+        "seed": 0,
+        "request_timeout": 180,
+        "max_retries": 6,
+        "extra_body": {}
+      },
+      "env": {
+        "alfworld_data": null,
+        "split": "test",
+        "max_steps": 30,
+        "max_bad_steps": 50,
+        "keep_room_description": false,
+        "action_syntax": "auto"
+      },
+      "prompt": {
+        "instruction_path": "prompts/alfworld_inst.txt",
+        "icl_path": "prompts/alfworld_icl.json",
+        "icl_num": 1,
+        "parser": "lenient"
+      },
+      "run": {
+        "output_dir": "/root/shared-nvme/memorynote-runs/formal-7b-v1/operational-correct/shard1",
+        "num_shards": 2,
+        "shard_index": 1,
+        "resume": true,
+        "limit": null,
+        "limit_per_type": null,
+        "save_history": true,
+        "notes_path": "/tmp/noteclear-formal-xj1ddem4/harness/notes/operational-correct.json",
+        "note_mode": "query"
+      }
+    }
+  ],
+  "wins": 107,
+  "upstream": "ec7416174a0052cde9afb7df5d68a5907f916fb5",
+  "note_following": "pending annotation; see per-task note, actions and history"
+}

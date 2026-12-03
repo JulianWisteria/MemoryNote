@@ -1,0 +1,804 @@
+diff --git a/_unrelated_experiments/Qwen-2.5-7B-Instruct-ALFWorld/alfworld_eval/cli.py b/_unrelated_experiments/Qwen-2.5-7B-Instruct-ALFWorld/alfworld_eval/cli.py
+index 4aded22..a3c3a92 100644
+--- a/_unrelated_experiments/Qwen-2.5-7B-Instruct-ALFWorld/alfworld_eval/cli.py
++++ b/_unrelated_experiments/Qwen-2.5-7B-Instruct-ALFWorld/alfworld_eval/cli.py
+@@ -142,6 +142,8 @@ def main(argv: list[str] | None = None) -> int:
+         )
+         print(f"split={cfg.env.split} ({split_name}), n_tasks={n_tasks}")
+ 
++        from .notes import NoteStore
++        note_store = NoteStore(cfg.resolve(cfg.run.notes_path), cfg.run.note_mode)
+         shown = 0
+         for task in iter_tasks(
+             env,
+@@ -158,13 +160,14 @@ def main(argv: list[str] | None = None) -> int:
+                     icl[task.task_type],
+                     task.observation,
+                     cfg.prompt.icl_num,
++                    note=note_store.get(task.task_id, task.task_type, task.name) if cfg.run.note_mode == 'query' else None,
+                 )
+                 if shown < args.dry_run_n:
+                     print(
+                         f"[{task.task_id}] {task.task_type} "
+                         f"prompt_chars={len(prompt)} obs_chars={len(task.observation)}"
+                     )
+-                    print("  " + prompt[:500].replace("\n", " | ")[:500] + " ...")
++                    print('  ' + prompt[-500:].replace('\n', ' | '))
+                 shown += 1
+                 if shown >= args.dry_run_n:
+                     break
+diff --git a/_unrelated_experiments/Qwen-2.5-7B-Instruct-ALFWorld/alfworld_eval/config.py b/_unrelated_experiments/Qwen-2.5-7B-Instruct-ALFWorld/alfworld_eval/config.py
+index 55c6840..01f4e6e 100644
+--- a/_unrelated_experiments/Qwen-2.5-7B-Instruct-ALFWorld/alfworld_eval/config.py
++++ b/_unrelated_experiments/Qwen-2.5-7B-Instruct-ALFWorld/alfworld_eval/config.py
+@@ -90,6 +90,10 @@ class Config:
+                 "env.action_syntax must be auto|put|move, "
+                 f"got {self.env.action_syntax!r}"
+             )
++        for key in ('limit', 'limit_per_type'):
++            v = getattr(self.run,key)
++            if v is not None and v < 1:
++                errors.append(f'run.{key} must be positive')
+         if self.run.num_shards < 1:
+             errors.append("run.num_shards must be >= 1")
+         if not (0 <= self.run.shard_index < max(1, self.run.num_shards)):
+@@ -112,7 +116,9 @@ class Config:
+         return errors
+ 
+     def snapshot(self) -> dict[str, Any]:
+-        return asdict(self)
++        snapshot = asdict(self)
++        snapshot['model'].pop('api_key', None)
++        return snapshot
+ 
+ 
+ def load_config(path: str | Path) -> Config:
+diff --git a/_unrelated_experiments/Qwen-2.5-7B-Instruct-ALFWorld/alfworld_eval/env.py b/_unrelated_experiments/Qwen-2.5-7B-Instruct-ALFWorld/alfworld_eval/env.py
+index cfb2552..9feb5fa 100644
+--- a/_unrelated_experiments/Qwen-2.5-7B-Instruct-ALFWorld/alfworld_eval/env.py
++++ b/_unrelated_experiments/Qwen-2.5-7B-Instruct-ALFWorld/alfworld_eval/env.py
+@@ -72,11 +72,7 @@ class InteractiveEnv:
+ 
+         action = self._adapt_action(action)
+         self.state.actions.append(action)
+-        try:
+-            observation, reward, done, info = self.env.step([action])
+-        except Exception as e:
+-            logger.warning("env.step failed for action %r: %s", action, e)
+-            return self._parse_error()
++        observation, reward, done, info = self.env.step([action])
+ 
+         if isinstance(info, dict) and info.get("admissible_commands"):
+             self.admissible = list(info["admissible_commands"][0])
+@@ -84,11 +80,10 @@ class InteractiveEnv:
+         obs = process_ob(str(_first(observation)))
+         done = bool(_first(done))
+ 
+-        won = info.get("won") if isinstance(info, dict) else None
+-        if won is not None:
+-            reward_value = float(_first(won))
+-        else:
+-            reward_value = float(_first(reward) or 0.0)
++        won = info.get('won') if isinstance(info, dict) else None
++        if won is None or _first(won) is None:
++            raise RuntimeError('ALFWorld did not return the requested won flag')
++        reward_value = float(_first(won))
+ 
+         obs_full = f"Observation: {obs}"
+         if is_nothing_happened(obs):
+@@ -100,16 +95,18 @@ class InteractiveEnv:
+         self.state.observations.append(obs)
+         self.state.steps += 1
+ 
+-        if done:
++        if reward_value not in (0.0, 1.0):
++            raise ValueError(f"Expected binary ALFWorld reward, got {reward_value}")
++        if reward_value == 1.0:
+             self.state.finished = True
+             self.state.success = True
+             self.state.terminate_reason = "success"
+-            self.state.reward = reward_value
+-        elif self.state.steps >= self.cfg.env.max_steps:
++            self.state.reward = 1.0
++        elif done or self.state.steps >= self.cfg.env.max_steps:
+             self.state.finished = True
+             self.state.success = False
+-            self.state.terminate_reason = "max_steps"
+-            self.state.reward = reward_value
++            self.state.terminate_reason = "max_steps" if self.state.steps >= self.cfg.env.max_steps else "env_terminated"
++            self.state.reward = 0.0
+ 
+         return obs_full, self.state
+ 
+diff --git a/_unrelated_experiments/Qwen-2.5-7B-Instruct-ALFWorld/alfworld_eval/integrity.py b/_unrelated_experiments/Qwen-2.5-7B-Instruct-ALFWorld/alfworld_eval/integrity.py
+new file mode 100644
+index 0000000..6b7eda0
+--- /dev/null
++++ b/_unrelated_experiments/Qwen-2.5-7B-Instruct-ALFWorld/alfworld_eval/integrity.py
+@@ -0,0 +1,38 @@
++"""Fail closed on incompatible runs, duplicate games or corrupted scores."""
++import hashlib
++import json
++import os
++from pathlib import Path
++
++
++def atomic_json(path, value):
++    path = Path(path)
++    tmp = path.with_suffix(path.suffix + '.tmp')
++    tmp.write_text(json.dumps(value, ensure_ascii=False, indent=2, allow_nan=False), encoding='utf-8')
++    os.replace(tmp, path)
++
++
++def signature(cfg, instruction, examples, notes):
++    model = cfg.snapshot()['model']
++    model.pop('api_base', None)
++    data = {'schema': 'won-v1', 'code': {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in Path(__file__).parent.glob('*.py')}, 'model': model, 'env': cfg.snapshot()['env'], 'prompt': cfg.snapshot()['prompt'], 'note_mode': cfg.run.note_mode, 'notes': notes, 'history': cfg.run.save_history, 'instruction': instruction, 'examples': examples}
++    return hashlib.sha256(json.dumps(data, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
++
++
++def validate_records(records, split, expected=None):
++    ids, names, signatures = set(), set(), set()
++    for r in records:
++        i, name, s = r['task_id'], r['task_name'], r['state']
++        if type(i) is not int or i < 0 or not name or i in ids or name in names or r['split'] != split:
++            raise ValueError(f'Duplicate or mismatched task: {i} {name}')
++        sig = r.get('protocol_hash')
++        signatures.add(sig)
++        reason = s.get('terminate_reason')
++        if not sig or len(signatures) > 1 or not s.get('finished') or reason not in ('success', 'max_steps', 'env_terminated', 'max_bad_steps'):
++            raise ValueError(f'Unscored or mixed protocol: {i} ({reason})')
++        if type(s.get('success')) is not bool or s.get('reward') not in (0,1) or bool(s['reward']) != s['success'] or (reason == 'success') != s['success']:
++            raise ValueError(f'Inconsistent success/reward/termination: {i}')
++        ids.add(i); names.add(name)
++    if expected is not None and ids != set(range(expected)):
++        raise ValueError(f'Incomplete coverage: {len(ids)} unique ids; expected 0..{expected-1}')
++    return {r['task_id']: (r['task_name'],r['task_type']) for r in records}
+diff --git a/_unrelated_experiments/Qwen-2.5-7B-Instruct-ALFWorld/alfworld_eval/parsing.py b/_unrelated_experiments/Qwen-2.5-7B-Instruct-ALFWorld/alfworld_eval/parsing.py
+index a964d54..41b4485 100644
+--- a/_unrelated_experiments/Qwen-2.5-7B-Instruct-ALFWorld/alfworld_eval/parsing.py
++++ b/_unrelated_experiments/Qwen-2.5-7B-Instruct-ALFWorld/alfworld_eval/parsing.py
+@@ -12,7 +12,7 @@ class ActionParseError(ValueError):
+ _ACTION_RE_STRICT = re.compile(r"Action:\s?(.*)", re.DOTALL)
+ 
+ # Default parser: case-insensitive, stops at the first line / next field.
+-_ACTION_RE_LENIENT = re.compile(r"action\s*:\s*(.+)", re.IGNORECASE | re.DOTALL)
++_ACTION_RE_LENIENT = re.compile(r"^[ \t]*action[ \t]*:[ \t]*([^\r\n]*)", re.IGNORECASE | re.MULTILINE)
+ _CUT_RE = re.compile(r"\n\s*(?:observation|task)\s*:|\n\s*---", re.IGNORECASE)
+ 
+ _PUT_RE = re.compile(
+diff --git a/_unrelated_experiments/Qwen-2.5-7B-Instruct-ALFWorld/alfworld_eval/runner.py b/_unrelated_experiments/Qwen-2.5-7B-Instruct-ALFWorld/alfworld_eval/runner.py
+index e3f5f52..1282e29 100644
+--- a/_unrelated_experiments/Qwen-2.5-7B-Instruct-ALFWorld/alfworld_eval/runner.py
++++ b/_unrelated_experiments/Qwen-2.5-7B-Instruct-ALFWorld/alfworld_eval/runner.py
+@@ -13,6 +13,7 @@ from .env import InteractiveEnv
+ from .notes import NoteStore
+ from .prompting import TASK_TYPES, build_prompt, load_assets, validate_icl
+ from .tasks import iter_tasks, load_environment
++from .integrity import atomic_json, signature, validate_records
+ 
+ logger = logging.getLogger("alfworld_eval")
+ 
+@@ -20,7 +21,9 @@ logger = logging.getLogger("alfworld_eval")
+ def setup_logging(log_path: Path, verbose: bool = False) -> None:
+     logger.setLevel(logging.DEBUG if verbose else logging.INFO)
+     logger.propagate = False
+-    logger.handlers.clear()
++    for handler in logger.handlers[:]:
++        logger.removeHandler(handler)
++        handler.close()
+ 
+     fmt = logging.Formatter("%(asctime)s %(levelname)s %(message)s", "%H:%M:%S")
+     stream = logging.StreamHandler()
+@@ -52,13 +55,14 @@ def _load_records(tasks_dir: Path) -> list[dict[str, Any]]:
+         try:
+             records.append(json.loads(path.read_text(encoding="utf-8")))
+         except Exception as e:
+-            logger.warning("skipping unreadable task file %s: %s", path, e)
++            raise ValueError(f'Unreadable task file: {path}') from e
+     return records
+ 
+ 
+ def summarize(
+     records: list[dict[str, Any]], cfg: Config, split_name: str
+ ) -> dict[str, Any]:
++    validate_records(records, split_name)
+     n = len(records)
+     successes = sum(1 for r in records if r["state"].get("success"))
+     rewards = [
+@@ -99,6 +103,15 @@ def summarize(
+ 
+ 
+ def run(cfg: Config, agent: Any, verbose: bool = False) -> dict[str, Any]:
++    try:
++        return _run_impl(cfg, agent, verbose)
++    finally:
++        for handler in logger.handlers[:]:
++            logger.removeHandler(handler)
++            handler.close()
++
++
++def _run_impl(cfg: Config, agent: Any, verbose: bool = False) -> dict[str, Any]:
+     out_dir = cfg.resolve(cfg.run.output_dir)
+     assert out_dir is not None
+     tasks_dir = out_dir / "tasks"
+@@ -115,8 +128,27 @@ def run(cfg: Config, agent: Any, verbose: bool = False) -> dict[str, Any]:
+ 
+     note_store = NoteStore(cfg.resolve(cfg.run.notes_path), mode=cfg.run.note_mode)
+ 
+-    records = _load_records(tasks_dir) if cfg.run.resume else []
+-    done_ids = {int(r["task_id"]) for r in records if "task_id" in r}
++    protocol = signature(cfg, instruction, icl, note_store.notes)
++    meta = {'protocol_hash': protocol, 'num_shards': cfg.run.num_shards, 'shard_index': cfg.run.shard_index}
++    marker = out_dir / 'protocol.json'
++    records = _load_records(tasks_dir)
++    if marker.exists():
++        if json.loads(marker.read_text(encoding='utf-8')) != meta:
++            raise ValueError('Output directory belongs to a different protocol or shard')
++    elif records:
++        raise ValueError('Cannot resume unsigned task records; use a new directory')
++    else:
++        atomic_json(marker, meta)
++    if records and not cfg.run.resume:
++        raise ValueError('Output directory is not empty; choose a fresh --output-dir')
++    condition = Path(cfg.run.notes_path).stem if cfg.run.notes_path and cfg.run.note_mode != 'none' else 'no-note'
++    for r in records:
++        note = note_store.get(r['task_id'],r['task_type'],r['task_name'])
++        if r.get('protocol_hash') != protocol or r.get('condition') != condition or r['state'].get('note') != note:
++            raise ValueError('Protocol or note mismatch in saved task')
++    done_ids = {r['task_id']: r for r in records}
++    if any(not (tasks_dir / f'{i:04d}.json').is_file() for i in done_ids):
++        raise ValueError('Saved task filename does not match its numeric ID')
+     per_type: Counter[str] = Counter(r["task_type"] for r in records)
+     if records:
+         logger.info("resume: %d tasks already done in %s", len(records), out_dir)
+@@ -143,9 +175,25 @@ def run(cfg: Config, agent: Any, verbose: bool = False) -> dict[str, Any]:
+ 
+     run_count = 0
+     t0 = time.time()
++    validate_records(records, split_name)
++    if cfg.run.limit is not None and len(records)>cfg.run.limit:
++        raise ValueError('Existing records exceed requested limit; choose a fresh directory')
++    from .tasks import shard_bounds
++    lo, hi = shard_bounds(n_tasks, cfg.run.num_shards, cfg.run.shard_index)
++    if not set(done_ids).issubset(range(lo, hi)):
++        raise ValueError('Saved task id outside this shard')
++    seen_names = set()
+     for task in tasks:
++        if task.name in seen_names:
++            raise RuntimeError(f'Duplicate game delivered by environment: {task.name}')
++        seen_names.add(task.name)
+         if task.task_id in done_ids:
++            old = done_ids[task.task_id]
++            if (old['task_name'], old['task_type']) != (task.name, task.task_type):
++                raise ValueError(f'Task identity changed at id {task.task_id}')
+             continue
++        if cfg.run.limit is not None and len(records) >= cfg.run.limit:
++            break
+         if (
+             cfg.run.limit_per_type is not None
+             and per_type[task.task_type] >= cfg.run.limit_per_type
+@@ -153,6 +201,8 @@ def run(cfg: Config, agent: Any, verbose: bool = False) -> dict[str, Any]:
+             continue
+ 
+         note = note_store.get(task.task_id, task.task_type, task.name)
++        if cfg.run.notes_path and cfg.run.note_mode != 'none' and not (note and note.strip()):
++            raise ValueError(f'No note for game {task.name} ({task.task_type})')
+         prompt = build_prompt(
+             instruction=instruction,
+             raw_examples=icl[task.task_type],
+@@ -174,15 +224,14 @@ def run(cfg: Config, agent: Any, verbose: bool = False) -> dict[str, Any]:
+         while not episode.state.finished:
+             try:
+                 output = agent(episode.state.history)
++                observation, episode.state = episode.step(output)
+             except Exception as e:
+-                logger.error("agent failed on task %d: %s", task.task_id, e)
+-                episode.state.finished = True
+-                episode.state.success = False
+-                episode.state.terminate_reason = "api_error"
+-                episode.state.reward = 0.0
+-                break
+-
+-            observation, episode.state = episode.step(output)
++                err_dir = out_dir / 'infra_errors'
++                err_dir.mkdir(exist_ok=True)
++                partial = _task_record(task, episode.state, prompt, cfg, split_name)
++                partial.update(protocol_hash=protocol, error=repr(e))
++                atomic_json(err_dir / f'{task.task_id:04d}-{time.time_ns()}.json', partial)
++                raise RuntimeError(f'Infrastructure failure on {task.name}; partial trace saved; NOT scored') from e
+             if verbose:
+                 logger.debug(
+                     "step %d | raw=%r | obs=%r",
+@@ -192,6 +241,9 @@ def run(cfg: Config, agent: Any, verbose: bool = False) -> dict[str, Any]:
+                 )
+ 
+         record = _task_record(task, episode.state, prompt, cfg, split_name)
++        record['protocol_hash'] = protocol
++        record['condition'] = Path(cfg.run.notes_path).stem if cfg.run.notes_path and cfg.run.note_mode != 'none' else 'no-note'
++        validate_records([record], split_name)
+         path = tasks_dir / f"{task.task_id:04d}.json"
+         tmp = path.with_suffix(".json.tmp")
+         tmp.write_text(
+@@ -226,15 +278,17 @@ def run(cfg: Config, agent: Any, verbose: bool = False) -> dict[str, Any]:
+             )
+             break
+ 
++    if cfg.run.limit is None and cfg.run.limit_per_type is None and {r['task_id'] for r in records} != set(range(lo, hi)):
++        raise ValueError('Incomplete shard: refusing to publish a partial success rate')
++    if env is not None and hasattr(env, 'close'):
++        env.close()
+     summary = summarize(records, cfg, split_name)
+     summary_name = (
+         "summary.json"
+         if cfg.run.num_shards == 1
+         else f"summary_shard{cfg.run.shard_index}.json"
+     )
+-    (out_dir / summary_name).write_text(
+-        json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8"
+-    )
++    atomic_json(out_dir / summary_name, summary)
+ 
+     logger.info(
+         "done in %.1fs | n=%d | success_rate=%s | avg_reward=%s | avg_steps=%s",
+diff --git a/_unrelated_experiments/Qwen-2.5-7B-Instruct-ALFWorld/alfworld_eval/tasks.py b/_unrelated_experiments/Qwen-2.5-7B-Instruct-ALFWorld/alfworld_eval/tasks.py
+index 2eaed9e..1cbcb76 100644
+--- a/_unrelated_experiments/Qwen-2.5-7B-Instruct-ALFWorld/alfworld_eval/tasks.py
++++ b/_unrelated_experiments/Qwen-2.5-7B-Instruct-ALFWorld/alfworld_eval/tasks.py
+@@ -63,9 +63,7 @@ def load_environment(
+         from alfworld.agents.environment.alfred_tw_env import AlfredTWEnv
+     except ImportError as e:  # pragma: no cover - depends on env
+         raise SystemExit(
+-            "alfworld is not installed. Use a Python 3.9/3.10 env:\n"
+-            "  pip install alfworld\n"
+-            "Then run: alfworld-download"
++            f"Cannot import the text evaluation environment: {e}. Use the evaluation Python interpreter."
+         ) from e
+ 
+     if split not in SPLITS:
+@@ -75,13 +73,12 @@ def load_environment(
+     os.environ["ALFWORLD_DATA"] = str(data)
+ 
+     config_path = data / "base_config.yaml"
+-    if not config_path.exists():
+-        raise SystemExit(
+-            f"ALFWorld data not found at {data}. Run `alfworld-download` or set "
+-            "ALFWORLD_DATA / env.alfworld_data."
+-        )
+-    with open(config_path, "r", encoding="utf-8") as f:
+-        config = yaml.safe_load(f)
++    if config_path.is_file():
++        config = yaml.safe_load(config_path.read_text(encoding='utf-8'))
++    else:
++        # Official offline text assets need no THOR controller or visual weights.
++        ds = data / 'json_2.1.1'
++        config = {'dataset': {'data_path': str(ds / 'train'), 'eval_id_data_path': str(ds / 'valid_seen'), 'eval_ood_data_path': str(ds / 'valid_unseen'), 'num_train_games': -1, 'num_eval_games': -1}, 'env': {'type': 'AlfredTWEnv', 'task_types': [1,2,3,4,5,6], 'goal_desc_human_anns_prob': 0.0, 'domain_randomization': False, 'expert_type': 'handcoded'}, 'general': {'training_method': 'dagger'}, 'dagger': {'training': {'max_nb_steps_per_episode': 30}}}
+ 
+     split_name, n_tasks = SPLITS[split]
+     env_type = config["env"]["type"]
+@@ -104,7 +101,12 @@ def load_environment(
+ 
+     env = env_cls(config, train_eval=split_name)
+     assert isinstance(env, AlfredTWEnv)
++    env.game_files = sorted(env.game_files)
++    names = [tuple(Path(p).parts[-3:-1]) for p in env.game_files]
++    if len(names) != n_tasks or len(set(names)) != n_tasks:
++        raise RuntimeError(f'{split_name} expected {n_tasks} unique tasks, got {len(names)} entries/{len(set(names))} unique')
+     env = env.init_env(batch_size=1)
++    env.seed(1234)
+     return env, n_tasks, split_name
+ 
+ 
+diff --git a/_unrelated_experiments/Qwen-2.5-7B-Instruct-ALFWorld/formal_run.py b/_unrelated_experiments/Qwen-2.5-7B-Instruct-ALFWorld/formal_run.py
+new file mode 100644
+index 0000000..0a348bd
+--- /dev/null
++++ b/_unrelated_experiments/Qwen-2.5-7B-Instruct-ALFWorld/formal_run.py
+@@ -0,0 +1,189 @@
++"""Production launcher for the two-4090 host. Default: one full no-note baseline.
++Use --matrix to resume the same baseline and then run the six frozen note conditions.
++"""
++import contextlib
++import hashlib
++import json
++import os
++from pathlib import Path
++import signal
++import socket
++import subprocess
++import sys
++import time
++import urllib.error
++import urllib.request
++
++from alfworld_eval.config import load_config
++from alfworld_eval.integrity import atomic_json, validate_records
++from alfworld_eval.prompting import TASK_TYPES
++from alfworld_eval.runner import _load_records, summarize
++from alfworld_eval.tasks import shard_bounds
++
++ROOT = Path(__file__).resolve().parent
++NOTES = ROOT / 'notes' if (ROOT / 'notes').is_dir() else ROOT.parents[1] / 'notes'
++SHARED = Path('/root/shared-nvme')
++DATA = SHARED / 'alfworld-data'
++OUT = SHARED / 'memorynote-runs/formal-7b-v1'
++WEIGHTS = SHARED / 'models/Qwen2.5-7B-Instruct'
++MODEL = 'Qwen2.5-7B-Instruct'
++SERVE = '/root/memorynotes-env/bin/vllm'
++CONDITIONS = ['no-note'] + [c + '-' + v for c in ('ambiguous','operational','over-specific') for v in ('correct','wrong')]
++
++
++def read_notes(conditions):
++    values = {'no-note': {}}
++    for condition in conditions:
++        if condition == 'no-note':
++            continue
++        table = json.loads((NOTES / (condition+'.json')).read_text(encoding='utf-8'))
++        if set(table) != set(TASK_TYPES) or not all(isinstance(v,str) and v.strip() for v in table.values()):
++            raise ValueError(f'Expected six nonempty family notes: {condition}')
++        values[condition] = table
++    return values
++
++
++def stop_proc(proc):
++    if proc.poll() is None:
++        proc.terminate()
++        try:
++            proc.wait(timeout=20)
++        except subprocess.TimeoutExpired:
++            proc.kill(); proc.wait()
++
++
++def ready(port):
++    try:
++        with urllib.request.urlopen(f'http://127.0.0.1:{port}/v1/models', timeout=4) as r:
++            models = json.load(r)['data']
++    except urllib.error.HTTPError as exc:
++        if exc.code == 503:
++            return False
++        raise
++    except (TimeoutError, urllib.error.URLError) as exc:
++        if isinstance(exc, TimeoutError) or isinstance(getattr(exc,'reason',None), (TimeoutError,ConnectionRefusedError)):
++            return False
++        raise
++    if not any(m.get('id') == MODEL and (not str(m.get('root','')).startswith('/') or Path(m['root']) == WEIGHTS) for m in models):
++        raise RuntimeError(f'Unexpected model on :{port}; will not reuse or stop that service')
++    return True
++
++
++def ensure_server(gpu, stack):
++    port = 8000 + gpu
++    if ready(port):
++        print(f'GPU {gpu}: reusing :{port}', flush=True)
++        return
++    # Refuse to start a second service on a port already owned by a process.
++    with socket.socket() as sock:
++        sock.settimeout(1)
++        occupied = sock.connect_ex(('127.0.0.1',port)) == 0
++    proc = None
++    log = OUT / f'server-{port}.log'
++    if not occupied:
++        stream = stack.enter_context(log.open('a',encoding='utf-8'))
++        proc = subprocess.Popen([SERVE,'serve',str(WEIGHTS),'--served-model-name',MODEL,'--host','127.0.0.1','--port',str(port),'--dtype','bfloat16','--max-model-len','8192','--max-num-seqs','4','--gpu-memory-utilization','0.85'], env={**os.environ,'CUDA_VISIBLE_DEVICES':str(gpu)},stdout=stream,stderr=subprocess.STDOUT)
++        stack.callback(stop_proc,proc)
++    print(f'Waiting for GPU {gpu} :{port} ...', flush=True)
++    deadline = time.monotonic()+600
++    while time.monotonic()<deadline:
++        if proc and proc.poll() is not None:
++            raise RuntimeError(f'Server exited ({proc.returncode}); see {log}')
++        if ready(port):
++            return
++        time.sleep(2)
++    raise RuntimeError(f'Timed out waiting for :{port}; see {log}')
++
++
++def merge(conditions_dir, condition, notes, baseline=None, n=134):
++    records = []
++    summaries = []
++    for gpu in range(2):
++        shard = conditions_dir / ('shard'+str(gpu))
++        meta = json.loads((shard/'protocol.json').read_text(encoding='utf-8'))
++        summ = json.loads((shard/f'summary_shard{gpu}.json').read_text(encoding='utf-8'))
++        entries = _load_records(shard/'tasks')
++        lo,hi = shard_bounds(n,2,gpu)
++        if meta['num_shards'] != 2 or meta['shard_index'] != gpu or set(range(lo,hi)) != {r['task_id'] for r in entries} or summ['n_tasks'] != len(entries):
++            raise ValueError(f'Shard identity/coverage mismatch: {shard}')
++        for r in entries:
++            note = notes.get(r['task_type'])
++            if r.get('condition') != condition or r['protocol_hash'] != meta['protocol_hash'] or r['state']['note'] != note or (condition != 'no-note' and (not note or not r['prompt'].endswith('\n\nAdditional note:\n'+note))):
++                raise ValueError(f'Condition, signature or actual prompt mismatch: {shard}/{r["task_id"]}')
++        records.extend(entries); summaries.append(summ)
++    ids = validate_records(records,'eval_out_of_distribution',expected=n)
++    identity = {str(k):list(v) for k,v in ids.items()}
++    if baseline is not None and identity != baseline:
++        raise ValueError('Paired task identities differ from baseline; no summary published')
++    cfg = load_config(ROOT/'configs/alfworld_qwen2.5_7b.yaml')
++    cfg.run.note_mode = 'none' if condition == 'no-note' else 'query'
++    cfg.run.notes_path = None if condition == 'no-note' else 'notes/'+condition+'.json'
++    cfg.env.alfworld_data=str(DATA); cfg.run.output_dir=str(conditions_dir); cfg.run.num_shards=2
++    result = summarize(records,cfg,'eval_out_of_distribution')
++    result.pop('config')
++    result.update(condition=condition, protocol_hash=records[0]['protocol_hash'], protocol_configs=[s['config'] for s in summaries], wins=sum(r['state']['success'] for r in records), upstream='ec7416174a0052cde9afb7df5d68a5907f916fb5', note_following='not applicable' if condition=='no-note' else 'pending annotation; see per-task note, actions and history')
++    atomic_json(conditions_dir/'manifest.json',identity)
++    atomic_json(conditions_dir/'summary.json',result)
++    return result, identity
++
++
++def run_condition(condition, notes, baseline, out=OUT):
++    dest=out/condition
++    dest.mkdir(parents=True,exist_ok=True)
++    with contextlib.ExitStack() as stack:
++        procs=[]
++        for gpu in range(2):
++            log=dest/f'worker-{gpu}.log'
++            stream=stack.enter_context(log.open('a',encoding='utf-8'))
++            args=[sys.executable,'-u','-m','alfworld_eval.cli','--split','test','--num-shards','2','--shard-index',str(gpu),'--output-dir',str(dest/f'shard{gpu}'),'--api-base',f'http://127.0.0.1:{8000+gpu}/v1']
++            args.extend(['--note-mode','none'] if condition=='no-note' else ['--notes',str(NOTES/(condition+'.json')),'--note-mode','query'])
++            p=subprocess.Popen(args,cwd=ROOT,env={**os.environ,'ALFWORLD_DATA':str(DATA)},stdout=stream,stderr=subprocess.STDOUT)
++            procs.append((p,log)); stack.callback(stop_proc,p)
++        while True:
++            results=[(p.poll(),log) for p,log in procs]
++            for status,log in results:
++                if status not in (0,None):
++                    raise RuntimeError(f'Worker exited {status}; see {log}')
++            if all(status==0 for status,_ in results):
++                break
++            time.sleep(1)
++    result, manifest=merge(dest,condition,notes,baseline)
++    print(f"{condition}: {result['wins']}/{result['n_tasks']} ({result['success_rate']:.1%}) | {dest/'summary.json'}",flush=True)
++    return manifest
++
++
++def main():
++    import fcntl
++    if sys.argv[1:] not in ([],['--matrix']):
++        raise SystemExit('Usage: run with no arguments for baseline, or --matrix for all seven conditions')
++    conditions=CONDITIONS if sys.argv[1:] else ['no-note']
++    notes=read_notes(conditions)
++    OUT.mkdir(parents=True,exist_ok=True)
++    signal.signal(signal.SIGTERM, lambda *args: sys.exit(143))
++    with (OUT/'run.lock').open('a') as lock, contextlib.ExitStack() as stack:
++        try:
++            fcntl.flock(lock.fileno(),fcntl.LOCK_EX|fcntl.LOCK_NB)
++        except BlockingIOError:
++            raise SystemExit('A formal run already owns this output directory')
++        freeze = hashlib.sha256()
++        for p in [Path(__file__), *sorted((ROOT/'alfworld_eval').glob('*.py')), *sorted((ROOT/'configs').glob('*.yaml')), *sorted((ROOT/'prompts').glob('*')), *sorted(NOTES.glob('*.json'))]:
++            if p.is_file():
++                freeze.update(p.name.encode()+b'\0'+hashlib.sha256(p.read_bytes()).digest())
++        release={'base':'ec7416174a0052cde9afb7df5d68a5907f916fb5','bundle':freeze.hexdigest()}
++        marker=OUT/'release.json'
++        if marker.exists() and json.loads(marker.read_text(encoding='utf-8'))!=release:
++            raise ValueError('The release is different from the frozen experiment; use a new output directory')
++        if not marker.exists():
++            atomic_json(marker,release)
++        for gpu in range(2):
++            ensure_server(gpu,stack)
++        baseline=None
++        for condition in conditions:
++            print(f'Starting {condition}: 134 held-out tasks | {OUT/condition}',flush=True)
++            ids=run_condition(condition,notes[condition],baseline)
++            if baseline is None:
++                baseline=ids
++
++
++if __name__=='__main__':
++    main()
+diff --git a/_unrelated_experiments/Qwen-2.5-7B-Instruct-ALFWorld/formal_zipmain.py b/_unrelated_experiments/Qwen-2.5-7B-Instruct-ALFWorld/formal_zipmain.py
+new file mode 100644
+index 0000000..d6af572
+--- /dev/null
++++ b/_unrelated_experiments/Qwen-2.5-7B-Instruct-ALFWorld/formal_zipmain.py
+@@ -0,0 +1,18 @@
++"""Zipapp bootstrap: extract the bundled harness; never install or fetch packages."""
++from pathlib import Path
++import runpy
++import sys
++import tempfile
++from zipfile import ZipFile
++
++with tempfile.TemporaryDirectory(prefix='noteclear-formal-') as tmp:
++    with ZipFile(sys.argv[0]) as package:
++        for member in package.namelist():
++            if member.startswith('harness/'):
++                package.extract(member,tmp)
++    root=Path(tmp)/'harness'
++    sys.path.insert(0,str(root))
++    if sys.argv[1:]==['--self-test']:
++        runpy.run_path(str(root/'tests/run_tests.py'),run_name='__main__')
++    else:
++        runpy.run_path(str(root/'formal_run.py'),run_name='__main__')
+diff --git a/_unrelated_experiments/Qwen-2.5-7B-Instruct-ALFWorld/scripts/merge_shards.py b/_unrelated_experiments/Qwen-2.5-7B-Instruct-ALFWorld/scripts/merge_shards.py
+index cdbcf22..a941705 100755
+--- a/_unrelated_experiments/Qwen-2.5-7B-Instruct-ALFWorld/scripts/merge_shards.py
++++ b/_unrelated_experiments/Qwen-2.5-7B-Instruct-ALFWorld/scripts/merge_shards.py
+@@ -27,9 +27,27 @@ def main() -> int:
+     for d in args.dirs:
+         records.extend(_load_records(Path(d) / "tasks"))
+ 
+-    by_id = {r["task_id"]: r for r in records}
+-    split_name = SPLITS[cfg.env.split][0]
+-    merged = summarize(list(by_id.values()), cfg, split_name=split_name)
++    from alfworld_eval.integrity import validate_records
++    headers = []
++    for d in args.dirs:
++        folder = Path(d)
++        header = json.loads((folder / 'protocol.json').read_text(encoding='utf-8'))
++        headers.append(header)
++        for r in _load_records(folder / 'tasks'):
++            if r.get('protocol_hash') != header['protocol_hash']:
++                raise ValueError('Shard protocol mismatch')
++    if len({h['protocol_hash'] for h in headers}) != 1 or any(h['num_shards'] != len(headers) for h in headers) or {h['shard_index'] for h in headers} != set(range(len(headers))):
++        raise ValueError('Mixed protocols, missing or duplicate shards')
++    first = Path(args.dirs[0]); idx = headers[0]['shard_index']
++    src = first / (f'summary_shard{idx}.json' if len(headers)>1 else 'summary.json')
++    real = json.loads(src.read_text(encoding='utf-8'))['config']
++    for section in ('model','env','prompt','run'):
++        for key, v in real[section].items():
++            setattr(getattr(cfg,section),key,v)
++    split_name, expected = SPLITS[cfg.env.split]
++    validate_records(records, split_name, expected=expected)
++    merged = summarize(records, cfg, split_name=split_name)
++    merged['source_shards'] = args.dirs
+ 
+     out = Path(args.out)
+     out.parent.mkdir(parents=True, exist_ok=True)
+diff --git a/_unrelated_experiments/Qwen-2.5-7B-Instruct-ALFWorld/scripts/serve_qwen.sh b/_unrelated_experiments/Qwen-2.5-7B-Instruct-ALFWorld/scripts/serve_qwen.sh
+index 0156f73..635de3d 100755
+--- a/_unrelated_experiments/Qwen-2.5-7B-Instruct-ALFWorld/scripts/serve_qwen.sh
++++ b/_unrelated_experiments/Qwen-2.5-7B-Instruct-ALFWorld/scripts/serve_qwen.sh
+@@ -11,7 +11,7 @@ MODEL="${MODEL:-Qwen/Qwen2.5-7B-Instruct}"
+ SERVED_NAME="${SERVED_NAME:-Qwen2.5-7B-Instruct}"
+ PORT="${PORT:-8000}"
+ MAX_LEN="${MAX_LEN:-8192}"          # 1-shot ICL + 30 turns fits in 8k
+-GPU="${GPU:-0}"
++GPU="${GPU:-${CUDA_VISIBLE_DEVICES:-0}}"
+ GPU_MEM="${GPU_MEM:-0.90}"
+ MAX_NUM_SEQS="${MAX_NUM_SEQS:-4}"
+ DTYPE="${DTYPE:-bfloat16}"
+diff --git a/_unrelated_experiments/Qwen-2.5-7B-Instruct-ALFWorld/scripts/setup_remote.sh b/_unrelated_experiments/Qwen-2.5-7B-Instruct-ALFWorld/scripts/setup_remote.sh
+index 940b955..614ee81 100755
+--- a/_unrelated_experiments/Qwen-2.5-7B-Instruct-ALFWorld/scripts/setup_remote.sh
++++ b/_unrelated_experiments/Qwen-2.5-7B-Instruct-ALFWorld/scripts/setup_remote.sh
+@@ -13,10 +13,10 @@ if ! command -v nvidia-smi >/dev/null 2>&1; then
+ fi
+ 
+ echo "== creating eval env (alfworld + openai) =="
+-conda env create -f environment-eval.yml || echo "eval env already exists?"
++conda env create -f environment-eval.yml
+ 
+ echo "== creating serve env (vllm) =="
+-conda env create -f environment-serve.yml || echo "serve env already exists?"
++conda env create -f environment-serve.yml
+ 
+ echo
+ echo "Next:"
+diff --git a/_unrelated_experiments/Qwen-2.5-7B-Instruct-ALFWorld/tests/test_formal.py b/_unrelated_experiments/Qwen-2.5-7B-Instruct-ALFWorld/tests/test_formal.py
+new file mode 100644
+index 0000000..385d4ae
+--- /dev/null
++++ b/_unrelated_experiments/Qwen-2.5-7B-Instruct-ALFWorld/tests/test_formal.py
+@@ -0,0 +1,123 @@
++import json
++from pathlib import Path
++import tempfile
++import unittest
++from unittest.mock import patch
++from contextlib import ExitStack
++from alfworld_eval.config import Config
++from alfworld_eval.env import InteractiveEnv
++from alfworld_eval.integrity import validate_records
++from alfworld_eval.parsing import ActionParseError, parse_action
++from alfworld_eval.runner import run
++from alfworld_eval.tasks import Task
++import formal_run as formal
++
++
++class Env:
++    def __init__(self,limit=1,win=False):
++        self.n=0; self.limit=limit; self.win=win
++    def step(self,actions):
++        self.n+=1
++        done=self.n==self.limit
++        return ['response'],[0.0],[done],{'won':[self.win and done]}
++
++
++def fixture(i=0,limit=1,win=False):
++    return Task(i,f'look_at_obj/game{i}','look_at_obj','examine the item',Env(limit,win))
++
++
++def feedback(cfg,agent,tasklist,n=None):
++    with patch('alfworld_eval.runner.load_environment',return_value=(None,n or len(tasklist),'eval_out_of_distribution')),patch('alfworld_eval.runner.iter_tasks',return_value=iter(tasklist)):
++        return run(cfg,agent)
++
++
++def action(history):
++    return 'Thought: do it\nAction: go to bed 1'
++
++
++class Regression(unittest.TestCase):
++    def test_exact_timeout_and_last_step_win(self):
++        for win in (False,True):
++            ep=InteractiveEnv(fixture(0,30,win),'p',Config()); ep.reset()
++            for i in range(30): ep.step(action(None))
++            self.assertEqual((ep.state.steps,ep.state.finished,ep.state.success,ep.state.reward,ep.state.terminate_reason),(30,True,win,float(win),'success' if win else 'max_steps'))
++    def test_early_loss(self):
++        ep=InteractiveEnv(fixture(),'p',Config());ep.reset();ep.step(action(None));self.assertEqual(ep.state.terminate_reason,'env_terminated');self.assertFalse(ep.state.success)
++    def test_invalid_action_field(self):
++        for text in ('Thought: wrong reaction: take a mug','Action:\nObservation: room','Thought: The next action: open fridge'):
++            with self.assertRaises(ActionParseError):parse_action(text)
++    def test_infrastructure_errors_not_scored_and_retry(self):
++        for source in ('api','env'):
++            with tempfile.TemporaryDirectory() as d:
++                cfg=Config();cfg.run.output_dir=d
++                task=fixture()
++                def bad(*args):raise ConnectionError('test')
++                if source=='env':task.env.step=bad
++                with self.assertRaisesRegex(RuntimeError,'NOT scored'):
++                    feedback(cfg,bad if source=='api' else action,[task])
++                self.assertFalse(list((Path(d)/'tasks').glob('*.json')))
++                self.assertTrue(list((Path(d)/'infra_errors').glob('*.json')))
++                self.assertEqual(feedback(cfg,action,[fixture(0,1,True)])['n_tasks'],1)
++    def test_resume_rejects_changed_protocol(self):
++        with tempfile.TemporaryDirectory() as d:
++            c=Config();c.run.output_dir=d;feedback(c,action,[fixture()]);c.model.temperature=0.7
++            with self.assertRaisesRegex(ValueError,'different protocol'):
++                feedback(c,action,[fixture()])
++    def test_resume_rejects_wrong_game(self):
++        with tempfile.TemporaryDirectory() as d:
++            c=Config();c.run.output_dir=d;feedback(c,action,[fixture()]);other=fixture();other.name='look_at_obj/not-the-same'
++            with self.assertRaisesRegex(ValueError,'identity changed'):feedback(c,action,[other])
++    def test_resume_limit_is_total(self):
++        with tempfile.TemporaryDirectory() as d:
++            c=Config();c.run.output_dir=d;c.run.limit=1
++            feedback(c,action,[fixture(),fixture(1)])
++            def forbidden(*args):raise AssertionError('already completed')
++            self.assertEqual(feedback(c,forbidden,[fixture(),fixture(1)])['n_tasks'],1)
++    def test_missing_note_not_a_silent_baseline(self):
++        with tempfile.TemporaryDirectory() as d:
++            c=Config();c.run.output_dir=d; p=Path(d)/'empty.json';p.write_text('{}');c.run.notes_path=str(p)
++            with self.assertRaisesRegex(ValueError,'No note'):feedback(c,action,[fixture()])
++    def test_bad_score_duplicate_and_missing_coverage(self):
++        with tempfile.TemporaryDirectory() as d:
++            c=Config();c.run.output_dir=d;feedback(c,action,[fixture()]);r=json.loads((Path(d)/'tasks/0000.json').read_text());split=r['split']
++            with self.assertRaises(ValueError): validate_records([r,r],split)
++            with self.assertRaises(ValueError): validate_records([r],split,2)
++            r['state']['success']=True
++            with self.assertRaisesRegex(ValueError,'Inconsistent'): validate_records([r],split)
++    def test_matrix_on_two_fake_shards(self):
++        with tempfile.TemporaryDirectory() as d:
++            notes=formal.read_notes(formal.CONDITIONS); baseline=None
++            for condition in formal.CONDITIONS:
++                dest=Path(d)/condition
++                for i in range(2):
++                    c=Config();c.run.num_shards=2;c.run.shard_index=i;c.run.output_dir=str(dest/('shard'+str(i)))
++                    if condition=='no-note':c.run.note_mode='none'
++                    else:c.run.notes_path=str(formal.NOTES/(condition+'.json'))
++                    feedback(c,action,[fixture(i,1,bool(i))],2)
++                result,ids=formal.merge(dest,condition,notes[condition],baseline,2)
++                if baseline is None:baseline=ids
++                self.assertEqual(result['success_rate'],0.5); self.assertEqual(result['avg_reward'],0.5)
++            with self.assertRaisesRegex(ValueError,'identities'):
++                formal.merge(dest,condition,notes[condition],{},2)
++    def test_service_identity(self):
++        import io
++        class Response(io.BytesIO):
++            pass
++        def reply(model):
++            return Response(json.dumps({'data':[{'id':model}]}).encode())
++        with patch('urllib.request.urlopen',return_value=reply(formal.MODEL)):
++            self.assertTrue(formal.ready(8000))
++        with patch('urllib.request.urlopen',return_value=reply('other')):
++            with self.assertRaisesRegex(RuntimeError,'Unexpected model'): formal.ready(8001)
++    def test_dryrun_family_note(self):
++        from alfworld_eval import cli
++        import io, contextlib
++        stream=io.StringIO()
++        with patch('alfworld_eval.tasks.load_environment',return_value=(None,1,'eval_in_distribution')),patch('alfworld_eval.tasks.iter_tasks',return_value=iter([fixture()])),contextlib.redirect_stdout(stream):
++            self.assertEqual(cli.main(['--config',str(formal.ROOT/'configs/alfworld_qwen2.5_7b.yaml'),'--dry-run','--split','dev','--notes',str(formal.NOTES/'operational-correct.json')]),0)
++        self.assertIn('Additional note:',stream.getvalue())
++    def test_refuse_unknown_won(self):
++        ep=InteractiveEnv(fixture(),'p',Config());ep.reset();ep.env.step=lambda a:(['x'],[1],[True],{})
++        with self.assertRaisesRegex(RuntimeError,'won flag'):ep.step(action(None))
++
++if __name__=='__main__':unittest.main()

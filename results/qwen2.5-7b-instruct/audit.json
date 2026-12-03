@@ -1,0 +1,33 @@
+{
+  "archive_sha256": "51e3f3376dbdf9a1c26c85aea59ea0ef8936143df54d944c499c0473ccc2ec0e",
+  "runner_pyz_sha256": "5be49186710c7fbfa8f832fc22b35de756c6c0a7401d2708a81736e7cdf73038",
+  "release": {
+    "base": "ec7416174a0052cde9afb7df5d68a5907f916fb5",
+    "bundle": "2d2484c3af486366fa6b0f134e71eaf80414230d4263f43a4af7418bb4c3353d"
+  },
+  "n_conditions": 7,
+  "n_distinct_games": 134,
+  "n_scored_traces": 938,
+  "n_distinct_families": 6,
+  "n_shards_per_condition": 2,
+  "n_tasks_per_shard": 67,
+  "archived_infra_error_records": 0,
+  "verified_note_injections": 804,
+  "all_non_note_prompt_content_matches_same_game_baseline": true,
+  "protocol_hash_from_runner_matches_release": true,
+  "note_following": "not annotated",
+  "settings_verified": [
+    [
+      0,
+      512,
+      "lenient",
+      "auto"
+    ]
+  ],
+  "settings_fields": [
+    "model_seed",
+    "max_tokens",
+    "action_parser",
+    "action_syntax"
+  ]
+}
