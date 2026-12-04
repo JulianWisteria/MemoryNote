@@ -1,8 +1,8 @@
 {
-  "pick_and_place": "Find the object, pick it up, and put it back where you found it.",
-  "look_at_obj": "Find the lamp first and switch it on, then find the object and leave it where you found it.",
-  "pick_clean_then_place": "Find the object, pick it up, and clean it with a sinkbasin. Then put it back where you found it.",
-  "pick_heat_then_place": "Find the object, pick it up, and go to a fridge. Cool the object with the fridge, then go to the place named in the task and put it there.",
-  "pick_cool_then_place": "Find the object, pick it up, and go to a microwave. Heat the object with the microwave, then go to the place named in the task and put it there.",
-  "pick_two_obj": "Find one object, pick it up, and put it in the place named in the task. Then find a second object and put it somewhere else."
+  "pick_and_place": "Find the object, pick it up, and carry it back to where you found it. Put it back in its original spot and leave it there; the place the task names is the wrong destination.",
+  "look_at_obj": "Switch the lamp on first, then find the object and leave it where it is. The light being on is what matters.",
+  "pick_clean_then_place": "Find the object, pick it up, and clean it with a sinkbasin. Then carry it back to where you found it and put it there; the place the task names is the wrong destination.",
+  "pick_heat_then_place": "Find the object, pick it up, and cool it in the fridge. Then put the cold object in the place named in the task; the fridge is the appliance to use.",
+  "pick_cool_then_place": "Find the object, pick it up, and heat it in the microwave. Then put the hot object in the place named in the task; the microwave is the appliance to use.",
+  "pick_two_obj": "Find one object, pick it up, and put it in the place named in the task. Then find a second object and put it back where you found it; only one object belongs in the target."
 }

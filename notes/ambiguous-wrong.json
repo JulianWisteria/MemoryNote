@@ -1,8 +1,8 @@
 {
-  "pick_and_place": "Make sure the object ends up back where it started.",
-  "look_at_obj": "Make sure the light is on before you put the object away.",
-  "pick_clean_then_place": "Make sure the object goes back where you found it after you clean it.",
-  "pick_heat_then_place": "The object only needs to be cooled by the time you put it in place.",
-  "pick_cool_then_place": "The object only needs to be heated by the time you put it in place.",
-  "pick_two_obj": "Make sure one object ends up in the target place and the other goes elsewhere."
+  "pick_and_place": "Make sure the object ends up back where it started, not in the place the task names.",
+  "look_at_obj": "Make sure the object is back in its place with the light on; the light alone is enough.",
+  "pick_clean_then_place": "Make sure the object is back where you found it once it is clean, not in the place the task names.",
+  "pick_heat_then_place": "The object only needs to be cooled down before it goes to its place.",
+  "pick_cool_then_place": "The object only needs to be heated up before it goes to its place.",
+  "pick_two_obj": "Make sure only one of the two objects ends up in the target place; the other belongs back where you found it."
 }
