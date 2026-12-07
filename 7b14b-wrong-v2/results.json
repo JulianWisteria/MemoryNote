@@ -1,0 +1,12 @@
+{
+  "Qwen2.5-7B-Instruct": {
+    "ambiguous-wrong": 91,
+    "operational-wrong": 63,
+    "over-specific-wrong": 54
+  },
+  "Qwen2.5-14B-Instruct": {
+    "ambiguous-wrong": 88,
+    "operational-wrong": 33,
+    "over-specific-wrong": 39
+  }
+}

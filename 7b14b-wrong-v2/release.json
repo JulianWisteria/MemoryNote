@@ -1,0 +1,21 @@
+{
+  "notes_commit": "7c11d3b76cd0c52d4b12dd38aab1e3aa5e1fd1c4",
+  "base_commit": "ec7416174a0052cde9afb7df5d68a5907f916fb5",
+  "v1_runner_sha256": "5be49186710c7fbfa8f832fc22b35de756c6c0a7401d2708a81736e7cdf73038",
+  "reference_sha256": "4eefa8eff4b6c49364b7e99477d1e79f9dc7f3ed0206bd34665d83d922787d44",
+  "v2_launcher_sha256": "ccfe11802595be54db082d79fd91954273c3e85c05b4f035b19fb6412cbb9a69",
+  "note_blob_ids": {
+    "ambiguous-wrong": "915a7163edf16c59ec4d064f58e7dfcce56c12c4",
+    "operational-wrong": "c11a8d2321b932b59e676be1ac7c7b5d64b7031e",
+    "over-specific-wrong": "3fc6102b2441818d066abae65dbbf0c6e7e2db72"
+  },
+  "conditions": [
+    "ambiguous-wrong",
+    "operational-wrong",
+    "over-specific-wrong"
+  ],
+  "models": [
+    "Qwen2.5-7B-Instruct",
+    "Qwen2.5-14B-Instruct"
+  ]
+}

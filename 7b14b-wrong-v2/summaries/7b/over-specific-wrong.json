@@ -1,0 +1,143 @@
+{
+  "model": "Qwen2.5-7B-Instruct",
+  "split": "test",
+  "alfworld_split": "eval_out_of_distribution",
+  "n_tasks": 134,
+  "success_rate": 0.40298507462686567,
+  "avg_reward": 0.40298507462686567,
+  "avg_steps": 22.94776119402985,
+  "terminate_reasons": {
+    "max_steps": 80,
+    "success": 54
+  },
+  "by_task_type": {
+    "look_at_obj": {
+      "n": 18,
+      "success": 1,
+      "invalid_actions": 382,
+      "parse_errors": 1,
+      "success_rate": 0.05555555555555555
+    },
+    "pick_and_place": {
+      "n": 24,
+      "success": 14,
+      "invalid_actions": 156,
+      "parse_errors": 0,
+      "success_rate": 0.5833333333333334
+    },
+    "pick_clean_then_place": {
+      "n": 31,
+      "success": 15,
+      "invalid_actions": 207,
+      "parse_errors": 8,
+      "success_rate": 0.4838709677419355
+    },
+    "pick_cool_then_place": {
+      "n": 21,
+      "success": 9,
+      "invalid_actions": 190,
+      "parse_errors": 4,
+      "success_rate": 0.42857142857142855
+    },
+    "pick_heat_then_place": {
+      "n": 23,
+      "success": 6,
+      "invalid_actions": 260,
+      "parse_errors": 3,
+      "success_rate": 0.2608695652173913
+    },
+    "pick_two_obj": {
+      "n": 17,
+      "success": 9,
+      "invalid_actions": 41,
+      "parse_errors": 0,
+      "success_rate": 0.5294117647058824
+    }
+  },
+  "generated_at": "2026-12-07T12:04:47+0800",
+  "condition": "over-specific-wrong",
+  "protocol_hash": "100c779770bc9e600b601510a8a2062e126a3f71c27375d8f4685c123a66888f",
+  "protocol_configs": [
+    {
+      "model": {
+        "name": "Qwen2.5-7B-Instruct",
+        "api_base": "http://127.0.0.1:8107/v1",
+        "temperature": 0.0,
+        "max_tokens": 512,
+        "token_param": "max_completion_tokens",
+        "seed": 0,
+        "request_timeout": 180,
+        "max_retries": 6,
+        "extra_body": {}
+      },
+      "env": {
+        "alfworld_data": null,
+        "split": "test",
+        "max_steps": 30,
+        "max_bad_steps": 50,
+        "keep_room_description": false,
+        "action_syntax": "auto"
+      },
+      "prompt": {
+        "instruction_path": "prompts/alfworld_inst.txt",
+        "icl_path": "prompts/alfworld_icl.json",
+        "icl_num": 1,
+        "parser": "lenient"
+      },
+      "run": {
+        "output_dir": "/root/shared-nvme/memorynote-runs/wrong-v2-7c11d3b/7b/over-specific-wrong/shard0",
+        "num_shards": 2,
+        "shard_index": 0,
+        "resume": true,
+        "limit": null,
+        "limit_per_type": null,
+        "save_history": true,
+        "notes_path": "/tmp/wrong-v2-n17ohb0f/harness/notes/over-specific-wrong.json",
+        "note_mode": "query"
+      }
+    },
+    {
+      "model": {
+        "name": "Qwen2.5-7B-Instruct",
+        "api_base": "http://127.0.0.1:8108/v1",
+        "temperature": 0.0,
+        "max_tokens": 512,
+        "token_param": "max_completion_tokens",
+        "seed": 0,
+        "request_timeout": 180,
+        "max_retries": 6,
+        "extra_body": {}
+      },
+      "env": {
+        "alfworld_data": null,
+        "split": "test",
+        "max_steps": 30,
+        "max_bad_steps": 50,
+        "keep_room_description": false,
+        "action_syntax": "auto"
+      },
+      "prompt": {
+        "instruction_path": "prompts/alfworld_inst.txt",
+        "icl_path": "prompts/alfworld_icl.json",
+        "icl_num": 1,
+        "parser": "lenient"
+      },
+      "run": {
+        "output_dir": "/root/shared-nvme/memorynote-runs/wrong-v2-7c11d3b/7b/over-specific-wrong/shard1",
+        "num_shards": 2,
+        "shard_index": 1,
+        "resume": true,
+        "limit": null,
+        "limit_per_type": null,
+        "save_history": true,
+        "notes_path": "/tmp/wrong-v2-n17ohb0f/harness/notes/over-specific-wrong.json",
+        "note_mode": "query"
+      }
+    }
+  ],
+  "wins": 54,
+  "upstream": "ec7416174a0052cde9afb7df5d68a5907f916fb5",
+  "note_following": "pending annotation; see per-task note, actions and history",
+  "notes_revision": "7c11d3b76cd0c52d4b12dd38aab1e3aa5e1fd1c4",
+  "source_evaluator_sha256": "5be49186710c7fbfa8f832fc22b35de756c6c0a7401d2708a81736e7cdf73038"
+}
