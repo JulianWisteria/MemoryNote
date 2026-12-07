@@ -1,0 +1,29 @@
+{
+  "archive_sha256": "67d5a23e5b96f02b6f395027e5c1beb1c3cd6405830fd1c48837edbef986c5d9",
+  "reference_7b_archive_sha256": "51e3f3376dbdf9a1c26c85aea59ea0ef8936143df54d944c499c0473ccc2ec0e",
+  "base_pyz_sha256": "5be49186710c7fbfa8f832fc22b35de756c6c0a7401d2708a81736e7cdf73038",
+  "run_14b_py_sha256": "91b30e60cfcd052ba58d27e9cefc99cfa65c53196a38dd38ffa0720d824a3fe1",
+  "config_sha256": "791e10970795e78c51ee2cf01d292545d184558400ada934daf7250317b92142",
+  "release": {
+    "base": "ec7416174a0052cde9afb7df5d68a5907f916fb5",
+    "bundle": "71f539948e7414484ca9c006a7de09c5cdc2e70afb02dd09c13feff50c9f173c"
+  },
+  "release_7b": {
+    "base": "ec7416174a0052cde9afb7df5d68a5907f916fb5",
+    "bundle": "2d2484c3af486366fa6b0f134e71eaf80414230d4263f43a4af7418bb4c3353d"
+  },
+  "n_conditions": 7,
+  "n_distinct_games": 134,
+  "n_scored_traces": 938,
+  "n_distinct_families": 6,
+  "n_shards_per_condition": 2,
+  "n_tasks_per_shard": 67,
+  "archived_infra_error_records": 0,
+  "reference_7b_archived_infra_error_records": 0,
+  "verified_note_injections": 804,
+  "reference_7b_scored_traces": 938,
+  "verified_identical_cross_model_initial_prompts": 938,
+  "recomputed_shard_protocol_hashes_per_model": 14,
+  "release_fingerprints_recomputed": true,
+  "note_following": "not annotated"
+}

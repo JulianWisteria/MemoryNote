@@ -1,0 +1,141 @@
+{
+  "model": "Qwen2.5-14B-Instruct",
+  "split": "test",
+  "alfworld_split": "eval_out_of_distribution",
+  "n_tasks": 134,
+  "success_rate": 0.8582089552238806,
+  "avg_reward": 0.8582089552238806,
+  "avg_steps": 13.619402985074627,
+  "terminate_reasons": {
+    "success": 115,
+    "max_steps": 19
+  },
+  "by_task_type": {
+    "look_at_obj": {
+      "n": 18,
+      "success": 15,
+      "invalid_actions": 52,
+      "parse_errors": 0,
+      "success_rate": 0.8333333333333334
+    },
+    "pick_and_place": {
+      "n": 24,
+      "success": 23,
+      "invalid_actions": 12,
+      "parse_errors": 0,
+      "success_rate": 0.9583333333333334
+    },
+    "pick_clean_then_place": {
+      "n": 31,
+      "success": 27,
+      "invalid_actions": 77,
+      "parse_errors": 4,
+      "success_rate": 0.8709677419354839
+    },
+    "pick_cool_then_place": {
+      "n": 21,
+      "success": 19,
+      "invalid_actions": 30,
+      "parse_errors": 0,
+      "success_rate": 0.9047619047619048
+    },
+    "pick_heat_then_place": {
+      "n": 23,
+      "success": 20,
+      "invalid_actions": 17,
+      "parse_errors": 0,
+      "success_rate": 0.8695652173913043
+    },
+    "pick_two_obj": {
+      "n": 17,
+      "success": 11,
+      "invalid_actions": 57,
+      "parse_errors": 4,
+      "success_rate": 0.6470588235294118
+    }
+  },
+  "generated_at": "2026-12-03T21:03:34+0800",
+  "condition": "operational-correct",
+  "protocol_hash": "e7b965f0cb5f9ac55db8c5ede25ade7879e6ba5af2f9762d13518c84395e5eec",
+  "protocol_configs": [
+    {
+      "model": {
+        "name": "Qwen2.5-14B-Instruct",
+        "api_base": "http://127.0.0.1:8014/v1",
+        "temperature": 0.0,
+        "max_tokens": 512,
+        "token_param": "max_completion_tokens",
+        "seed": 0,
+        "request_timeout": 180,
+        "max_retries": 6,
+        "extra_body": {}
+      },
+      "env": {
+        "alfworld_data": null,
+        "split": "test",
+        "max_steps": 30,
+        "max_bad_steps": 50,
+        "keep_room_description": false,
+        "action_syntax": "auto"
+      },
+      "prompt": {
+        "instruction_path": "prompts/alfworld_inst.txt",
+        "icl_path": "prompts/alfworld_icl.json",
+        "icl_num": 1,
+        "parser": "lenient"
+      },
+      "run": {
+        "output_dir": "/root/shared-nvme/memorynote-runs/formal-14b-v1/operational-correct/shard0",
+        "num_shards": 2,
+        "shard_index": 0,
+        "resume": true,
+        "limit": null,
+        "limit_per_type": null,
+        "save_history": true,
+        "notes_path": "/root/shared-nvme/noteclear-14b-runner.hmfcK7/harness/notes/operational-correct.json",
+        "note_mode": "query"
+      }
+    },
+    {
+      "model": {
+        "name": "Qwen2.5-14B-Instruct",
+        "api_base": "http://127.0.0.1:8014/v1",
+        "temperature": 0.0,
+        "max_tokens": 512,
+        "token_param": "max_completion_tokens",
+        "seed": 0,
+        "request_timeout": 180,
+        "max_retries": 6,
+        "extra_body": {}
+      },
+      "env": {
+        "alfworld_data": null,
+        "split": "test",
+        "max_steps": 30,
+        "max_bad_steps": 50,
+        "keep_room_description": false,
+        "action_syntax": "auto"
+      },
+      "prompt": {
+        "instruction_path": "prompts/alfworld_inst.txt",
+        "icl_path": "prompts/alfworld_icl.json",
+        "icl_num": 1,
+        "parser": "lenient"
+      },
+      "run": {
+        "output_dir": "/root/shared-nvme/memorynote-runs/formal-14b-v1/operational-correct/shard1",
+        "num_shards": 2,
+        "shard_index": 1,
+        "resume": true,
+        "limit": null,
+        "limit_per_type": null,
+        "save_history": true,
+        "notes_path": "/root/shared-nvme/noteclear-14b-runner.hmfcK7/harness/notes/operational-correct.json",
+        "note_mode": "query"
+      }
+    }
+  ],
+  "wins": 115,
+  "upstream": "ec7416174a0052cde9afb7df5d68a5907f916fb5",
+  "note_following": "pending annotation; see per-task note, actions and history"
+}

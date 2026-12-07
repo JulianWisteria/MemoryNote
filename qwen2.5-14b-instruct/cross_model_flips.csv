@@ -1,0 +1,8 @@
+condition,wins_7b,wins_14b,n,both_fail,gain,loss,both_win,net_wins
+no-note,101,111,134,17,16,6,95,10
+ambiguous-correct,94,110,134,19,21,5,89,16
+ambiguous-wrong,90,97,134,26,18,11,79,7
+operational-correct,107,115,134,11,16,8,99,8
+operational-wrong,63,77,134,47,24,10,53,14
+over-specific-correct,104,111,134,17,13,6,98,7
+over-specific-wrong,61,49,134,55,18,30,31,-12
