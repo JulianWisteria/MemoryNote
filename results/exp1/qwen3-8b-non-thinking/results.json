@@ -1,0 +1,17 @@
+{
+  "wins_out_of_134": {
+    "no-note": 96,
+    "operational-wrong": 29,
+    "ambiguous-correct": 89,
+    "ambiguous-wrong": 92,
+    "operational-correct": 110,
+    "over-specific-correct": 101,
+    "over-specific-wrong": 62
+  },
+  "confirmed_returns_out_of_24": {
+    "7b_wrong": 3,
+    "14b_wrong": 22,
+    "no-note": 0,
+    "operational-wrong": 19
+  }
+}

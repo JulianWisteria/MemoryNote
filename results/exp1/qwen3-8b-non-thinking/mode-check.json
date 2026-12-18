@@ -1,0 +1,21 @@
+{
+  "expected": {
+    "False": 16,
+    "True": 12,
+    "versions": {
+      "torch": "2.6.0",
+      "vllm": "0.8.5.post1",
+      "transformers": "4.51.3"
+    }
+  },
+  "live_prompt_tokens": {
+    "8217": {
+      "False": 16,
+      "True": 12
+    },
+    "8218": {
+      "False": 16,
+      "True": 12
+    }
+  }
+}

@@ -1,0 +1,153 @@
+{
+  "model": "Qwen3-8B",
+  "split": "test",
+  "alfworld_split": "eval_out_of_distribution",
+  "n_tasks": 134,
+  "success_rate": 0.664179104477612,
+  "avg_reward": 0.664179104477612,
+  "avg_steps": 18.350746268656717,
+  "terminate_reasons": {
+    "success": 89,
+    "max_steps": 45
+  },
+  "by_task_type": {
+    "look_at_obj": {
+      "n": 18,
+      "success": 10,
+      "invalid_actions": 192,
+      "parse_errors": 3,
+      "success_rate": 0.5555555555555556
+    },
+    "pick_and_place": {
+      "n": 24,
+      "success": 21,
+      "invalid_actions": 37,
+      "parse_errors": 0,
+      "success_rate": 0.875
+    },
+    "pick_clean_then_place": {
+      "n": 31,
+      "success": 27,
+      "invalid_actions": 29,
+      "parse_errors": 0,
+      "success_rate": 0.8709677419354839
+    },
+    "pick_cool_then_place": {
+      "n": 21,
+      "success": 17,
+      "invalid_actions": 64,
+      "parse_errors": 0,
+      "success_rate": 0.8095238095238095
+    },
+    "pick_heat_then_place": {
+      "n": 23,
+      "success": 2,
+      "invalid_actions": 237,
+      "parse_errors": 0,
+      "success_rate": 0.08695652173913043
+    },
+    "pick_two_obj": {
+      "n": 17,
+      "success": 12,
+      "invalid_actions": 54,
+      "parse_errors": 0,
+      "success_rate": 0.7058823529411765
+    }
+  },
+  "generated_at": "2026-12-18T10:46:59+0800",
+  "condition": "ambiguous-correct",
+  "protocol_hash": "701b9ce68753559b31e67fc802bc911138f33434e5182e623e104bed3d74a490",
+  "protocol_configs": [
+    {
+      "model": {
+        "name": "Qwen3-8B",
+        "api_base": "http://127.0.0.1:8217/v1",
+        "temperature": 0.0,
+        "max_tokens": 512,
+        "token_param": "max_completion_tokens",
+        "seed": 0,
+        "request_timeout": 180,
+        "max_retries": 6,
+        "extra_body": {
+          "chat_template_kwargs": {
+            "enable_thinking": false
+          }
+        }
+      },
+      "env": {
+        "alfworld_data": null,
+        "split": "test",
+        "max_steps": 30,
+        "max_bad_steps": 50,
+        "keep_room_description": false,
+        "action_syntax": "auto"
+      },
+      "prompt": {
+        "instruction_path": "prompts/alfworld_inst.txt",
+        "icl_path": "prompts/alfworld_icl.json",
+        "icl_num": 1,
+        "parser": "lenient"
+      },
+      "run": {
+        "output_dir": "/root/shared-nvme/memorynote-runs/qwen3-8b-nt-r1/ambiguous-correct/shard0",
+        "num_shards": 2,
+        "shard_index": 0,
+        "resume": true,
+        "limit": null,
+        "limit_per_type": null,
+        "save_history": true,
+        "notes_path": "/root/shared-nvme/memorynote-runs/qwen3-8b-nt-r1/harness/notes/ambiguous-correct.json",
+        "note_mode": "query"
+      }
+    },
+    {
+      "model": {
+        "name": "Qwen3-8B",
+        "api_base": "http://127.0.0.1:8218/v1",
+        "temperature": 0.0,
+        "max_tokens": 512,
+        "token_param": "max_completion_tokens",
+        "seed": 0,
+        "request_timeout": 180,
+        "max_retries": 6,
+        "extra_body": {
+          "chat_template_kwargs": {
+            "enable_thinking": false
+          }
+        }
+      },
+      "env": {
+        "alfworld_data": null,
+        "split": "test",
+        "max_steps": 30,
+        "max_bad_steps": 50,
+        "keep_room_description": false,
+        "action_syntax": "auto"
+      },
+      "prompt": {
+        "instruction_path": "prompts/alfworld_inst.txt",
+        "icl_path": "prompts/alfworld_icl.json",
+        "icl_num": 1,
+        "parser": "lenient"
+      },
+      "run": {
+        "output_dir": "/root/shared-nvme/memorynote-runs/qwen3-8b-nt-r1/ambiguous-correct/shard1",
+        "num_shards": 2,
+        "shard_index": 1,
+        "resume": true,
+        "limit": null,
+        "limit_per_type": null,
+        "save_history": true,
+        "notes_path": "/root/shared-nvme/memorynote-runs/qwen3-8b-nt-r1/harness/notes/ambiguous-correct.json",
+        "note_mode": "query"
+      }
+    }
+  ],
+  "wins": 89,
+  "upstream": "ec7416174a0052cde9afb7df5d68a5907f916fb5",
+  "note_following": "pending annotation; see per-task note, actions and history",
+  "model_revision": "b968826d9c46dd6066d109eabc6255188de91218",
+  "enable_thinking": false,
+  "wrong_notes_revision": "7c11d3b76cd0c52d4b12dd38aab1e3aa5e1fd1c4",
+  "source_evaluator_sha256": "5be49186710c7fbfa8f832fc22b35de756c6c0a7401d2708a81736e7cdf73038"
+}

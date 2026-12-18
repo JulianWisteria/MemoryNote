@@ -1,0 +1,36 @@
+{
+  "archive_sha256": "93599d512f3cf6cd4d897086bb1f2ccd22cd185615e9535cf898b2c75079ba3b",
+  "runner_sha256": "7affe252bd4c1ad64b3947280aa60fe9c5803f469d9994f5005b7fd5932f5851",
+  "checkpoint": "b968826d9c46dd6066d109eabc6255188de91218",
+  "formal_records": 938,
+  "distinct_games": 134,
+  "shards": 14,
+  "dev_records_excluded": 1,
+  "historical_no_note_prompts_verified": 134,
+  "note_injections_verified": 804,
+  "exact_three_model_game_condition_matches": 938,
+  "placement_pairs_recomputed": 24,
+  "archived_infrastructure_error_files": 0,
+  "protocol_hashes": {
+    "no-note": "2bb1f118cb7445b0d887d1f8ac5226bd14508a6afbda744bd59b833f447a3681",
+    "ambiguous-correct": "701b9ce68753559b31e67fc802bc911138f33434e5182e623e104bed3d74a490",
+    "ambiguous-wrong": "216d00c7597d14f936658cd64e1bb17f64852248de3ade56b5c7e4f0c14d2ce3",
+    "operational-correct": "1cf9f9792fdc40da8a3d4e72729b2da27eae1415b8aa2bdd53f669f7e7287df0",
+    "operational-wrong": "40109778de0ff1c34b285a8d35c5e0b14d20d7b951d1c4ce28fcf442f16a426e",
+    "over-specific-correct": "7d2d8ca4218b374e8ac79e721962919dc6a67a5b567c54793342d0a669cbdef4",
+    "over-specific-wrong": "44e4517d71d90fba395b49e77db7ac1c5618589c783c52ab4a84f8e588d33b80"
+  },
+  "wrong_note_commit": "7c11d3b76cd0c52d4b12dd38aab1e3aa5e1fd1c4",
+  "note_git_blob_lf": {
+    "ambiguous-correct": "a8378b8668ea3c219967c9f74641182ba99b7bb3",
+    "ambiguous-wrong": "915a7163edf16c59ec4d064f58e7dfcce56c12c4",
+    "operational-correct": "d9add17c5143ca5ac71fec0b7ae328cb3564c975",
+    "operational-wrong": "c11a8d2321b932b59e676be1ac7c7b5d64b7031e",
+    "over-specific-correct": "a67ae1c26bcc106e9c7c4b6d5d7dd443da52e1c6",
+    "over-specific-wrong": "3fc6102b2441818d066abae65dbbf0c6e7e2db72"
+  },
+  "historical_comparison_inputs_sha256": [
+    "ce291dd66ae6b370a32e7a1cc27c4ecb25d9664f73da3cc6cf14350569029c34",
+    "c6acfd3812583f447669bb5e615c3dc7ccbc6c3239ef2eedb515a59c9c48c8fe"
+  ]
+}

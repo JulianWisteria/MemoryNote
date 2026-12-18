@@ -1,0 +1,25 @@
+task_id,task_name,7b_wrong,14b_wrong,no-note,no-note_events,no-note_won,operational-wrong,operational-wrong_events,operational-wrong_won
+9,pick_and_place_simple-SaltShaker-None-Drawer-10/trial_T20190909_021728_339782,0,1,0,[],1,1,"[[22, 24, ""saltshaker 1"", ""countertop 3""]]",0
+11,pick_and_place_simple-Vase-None-Safe-219/trial_T20190908_205204_244321,0,1,0,[],0,0,[],0
+24,pick_and_place_simple-PepperShaker-None-Drawer-10/trial_T20190906_184021_215264,1,1,0,[],1,1,"[[22, 24, ""peppershaker 1"", ""countertop 3""]]",0
+25,pick_and_place_simple-Pencil-None-Shelf-308/trial_T20190908_122024_052056,0,1,0,[],1,1,"[[2, 4, ""pencil 1"", ""desk 1""]]",0
+26,pick_and_place_simple-SoapBottle-None-Toilet-424/trial_T20190907_004404_604165,0,1,0,[],1,1,"[[10, 11, ""soapbottle 1"", ""countertop 1""]]",0
+27,pick_and_place_simple-SaltShaker-None-Cabinet-10/trial_T20190906_191501_563086,0,1,0,[],1,1,"[[12, 14, ""saltshaker 1"", ""drawer 1""]]",0
+28,pick_and_place_simple-SaltShaker-None-Cabinet-10/trial_T20190906_191429_743650,0,1,0,[],1,1,"[[18, 20, ""saltshaker 1"", ""shelf 2""]]",0
+30,pick_and_place_simple-Watch-None-Safe-219/trial_T20190907_074556_124850,0,1,0,[],1,1,"[[3, 5, ""watch 1"", ""drawer 1""]]",0
+45,pick_and_place_simple-Pencil-None-Shelf-308/trial_T20190908_121952_610012,0,1,0,[],1,1,"[[2, 4, ""pencil 1"", ""desk 1""]]",0
+46,pick_and_place_simple-SoapBottle-None-Toilet-424/trial_T20190907_004321_405868,1,1,0,[],1,1,"[[7, 9, ""soapbottle 2"", ""cabinet 3""]]",1
+51,pick_and_place_simple-Mug-None-Desk-308/trial_T20190909_210238_431966,0,1,0,[],1,1,"[[7, 8, ""mug 2"", ""shelf 1""]]",0
+57,pick_and_place_simple-PepperShaker-None-Drawer-10/trial_T20190918_154326_823501,0,1,0,[],1,1,"[[18, 19, ""peppershaker 2"", ""shelf 2""]]",0
+58,pick_and_place_simple-Watch-None-Safe-219/trial_T20190907_074524_006355,0,1,0,[],1,0,[],0
+73,pick_and_place_simple-Mug-None-Desk-308/trial_T20190908_125200_737896,0,1,0,[],1,0,[],0
+81,pick_and_place_simple-Watch-None-Safe-219/trial_T20190907_074643_810052,0,1,0,[],1,0,[],0
+84,pick_and_place_simple-SaltShaker-None-Drawer-10/trial_T20190909_021650_880235,0,1,0,[],1,1,"[[2, 3, ""saltshaker 1"", ""cabinet 1""]]",0
+90,pick_and_place_simple-SaltShaker-None-Cabinet-10/trial_T20190906_191445_723170,0,1,0,[],1,1,"[[20, 21, ""saltshaker 1"", ""shelf 1""]]",0
+99,pick_and_place_simple-Mug-None-Desk-308/trial_T20190909_203041_433487,0,1,0,[],1,1,"[[13, 15, ""mug 1"", ""shelf 1""]]",0
+109,pick_and_place_simple-SoapBottle-None-Toilet-424/trial_T20190907_004351_281384,0,1,0,[],1,1,"[[9, 11, ""soapbottle 1"", ""cabinet 4""]]",0
+110,pick_and_place_simple-Vase-None-Safe-219/trial_T20190908_205221_748352,0,0,0,[],0,1,"[[15, 16, ""vase 1"", ""dresser 1""]]",0
+123,pick_and_place_simple-PepperShaker-None-Drawer-10/trial_T20190918_154424_844749,1,1,0,[],1,1,"[[2, 4, ""peppershaker 2"", ""cabinet 1""]]",0
+128,pick_and_place_simple-SaltShaker-None-Drawer-10/trial_T20190909_021613_077537,0,1,0,[],1,1,"[[4, 6, ""saltshaker 1"", ""cabinet 2""]]",0
+129,pick_and_place_simple-Pencil-None-Shelf-308/trial_T20190908_122154_042763,0,1,0,[],1,1,"[[2, 4, ""pencil 1"", ""desk 1""]]",0
+132,pick_and_place_simple-Vase-None-Safe-219/trial_T20190908_205246_776817,0,0,0,[],1,0,[],0
