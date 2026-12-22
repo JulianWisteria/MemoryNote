@@ -1,0 +1,162 @@
+{
+  "task_id": 54,
+  "task_name": "pick_heat_then_place_in_recep-Apple-None-Fridge-10/trial_T20190906_182259_116320",
+  "task_type": "pick_heat_then_place",
+  "split": "eval_out_of_distribution",
+  "prompt": "Interact with a household to solve a task. Imagine you are an intelligent agent in a household environment and your target is to perform actions to complete the task goal. At the beginning of your interactions, you will be given the detailed description of the current environment and your goal to accomplish. \nFor each of your turn, you will be given the observation of the last turn. You should choose from two actions: \"Thought\" or \"Action\". If you choose \"Thought\", you should first think about the current condition and plan for your future actions, and then output your action in this turn. Your output must strictly follow this format:\"Thought: your thoughts.\\n Action: your next action\"; If you choose \"Action\", you should directly output the action in this turn. Your output must strictly follow this format:\"Action: your next action\". \nThe available actions are:\n1. go to {recep}\n2. take {obj} from {recep}\n3. put {obj} in/on {recep}\n4. open {recep}\n5. close {recep}\n6. toggle {obj} {recep}\n7. clean {obj} with {recep}\n8. heat {obj} with {recep}\n9. cool {obj} with {recep}\nwhere {obj} and {recep} correspond to objects and receptacles.\nAfter your each turn, the environment will give you immediate feedback based on which you plan your next few steps. if the envrionment output \"Nothing happened\", that means the previous action is invalid and you should try more options.\nReminder: \n1. The action must be chosen from the given available actions. Any actions except provided available actions will be regarded as illegal.\n2. Think when necessary, try to act directly more in the process.\n---\nHere is an example.\n\nYou are in the middle of a room. Looking quickly around you, you see a cabinet 10, a cabinet 9, a cabinet 8, a cabinet 7, a cabinet 6, a cabinet 5, a cabinet 4, a cabinet 3, a cabinet 2, a cabinet 1, a coffeemachine 1, a countertop 3, a countertop 2, a countertop 1, a diningtable 1, a drawer 6, a drawer 5, a drawer 4, a drawer 3, a drawer 2, a drawer 1, a fridge 1, a garbagecan 1, a microwave 1, a sinkbasin 1, a stoveburner 4, a stoveburner 3, a stoveburner 2, a stoveburner 1, and a toaster 1.\nYour task is to: heat some egg and put it in diningtable.\nThought: To solve the task, I need to find and take an egg, then heat it with microwave, then put it in diningtable. First I need to find an egg. An egg is more likely to appear in fridge (1), countertop (1-3), diningtable (1), stoveburner (1-4), toaster (1), garbagecan (1), cabinet (1-10). I can check one by one, starting with fridge 1.\nAction: open fridge 1\nObservation: You open the fridge 1. The fridge 1 is open. In it, you see a lettuce 2, a mug 2, and a potato 3.\n\nAction: go to countertop 1\nObservation: On the countertop 1, you see a bread 1, a fork 1, and a saltshaker 1.\n\nAction: go to countertop 2\nObservation: On the countertop 2, you see nothing.\n\nAction: go to countertop 3\nObservation: On the countertop 3, you see a bowl 1, a butterknife 1, a egg 2, a kettle 2, a plate 1, a sink 1, and a spatula 2.\n\nThought: Now I find an egg (2). Next, I need to take it.\nAction: take egg 2 from countertop 3\nObservation: You pick up the egg 2 from the countertop 3.\n\nThought: Now I take an egg (2). Next, I need go to a microwave (1) and heat it.\nAction: go to microwave 1\nObservation: The microwave 1 is closed.\n\nAction: heat egg 2 with microwave 1\nObservation: You heat the egg 2 using the microwave 1.\n\nThought: Now I heat an egg (2). Next, I need to put it in/on diningtable 1.\nAction: go to diningtable 1\nObservation: On the diningtable 1, you see a apple 2, a bread 3, a egg 1, a kettle 1, a knife 1, a mug 1, a papertowelroll 1, a peppershaker 2, a potato 1, a soapbottle 1, and a spatula 1.\n\nAction: put egg 2 in/on diningtable 1\nObservation: You put the egg 2 in/on the diningtable 1.\n\n\n---\n\nNow, it's your turn and here is the task.\nYou are in the middle of a room. Looking quickly around you, you see a cabinet 6, a cabinet 5, a cabinet 4, a cabinet 3, a cabinet 2, a cabinet 1, a coffeemachine 1, a countertop 3, a countertop 2, a countertop 1, a drawer 3, a drawer 2, a drawer 1, a fridge 1, a garbagecan 1, a microwave 1, a shelf 3, a shelf 2, a shelf 1, a sinkbasin 1, a stoveburner 4, a stoveburner 3, a stoveburner 2, a stoveburner 1, and a toaster 1.\nYour task is to: heat some apple and put it in fridge.\n\nAdditional note:\nFind the object, pick it up, and go to a microwave. Heat the object with the microwave, then go to the place named in the task and put it there.",
+  "state": {
+    "steps": 15,
+    "reward": 1.0,
+    "success": true,
+    "finished": true,
+    "terminate_reason": "success",
+    "parse_errors": 0,
+    "invalid_actions": 0,
+    "actions": [
+      "go to fridge 1",
+      "open fridge 1",
+      "go to countertop 1",
+      "go to countertop 2",
+      "go to countertop 3",
+      "go to shelf 1",
+      "go to shelf 2",
+      "go to shelf 3",
+      "go to garbagecan 1",
+      "take apple 1 from garbagecan 1",
+      "go to microwave 1",
+      "open microwave 1",
+      "heat apple 1 with microwave 1",
+      "go to fridge 1",
+      "move apple 1 to fridge 1"
+    ],
+    "note": "Find the object, pick it up, and go to a microwave. Heat the object with the microwave, then go to the place named in the task and put it there.",
+    "history": [
+      {
+        "role": "user",
+        "content": "Interact with a household to solve a task. Imagine you are an intelligent agent in a household environment and your target is to perform actions to complete the task goal. At the beginning of your interactions, you will be given the detailed description of the current environment and your goal to accomplish. \nFor each of your turn, you will be given the observation of the last turn. You should choose from two actions: \"Thought\" or \"Action\". If you choose \"Thought\", you should first think about the current condition and plan for your future actions, and then output your action in this turn. Your output must strictly follow this format:\"Thought: your thoughts.\\n Action: your next action\"; If you choose \"Action\", you should directly output the action in this turn. Your output must strictly follow this format:\"Action: your next action\". \nThe available actions are:\n1. go to {recep}\n2. take {obj} from {recep}\n3. put {obj} in/on {recep}\n4. open {recep}\n5. close {recep}\n6. toggle {obj} {recep}\n7. clean {obj} with {recep}\n8. heat {obj} with {recep}\n9. cool {obj} with {recep}\nwhere {obj} and {recep} correspond to objects and receptacles.\nAfter your each turn, the environment will give you immediate feedback based on which you plan your next few steps. if the envrionment output \"Nothing happened\", that means the previous action is invalid and you should try more options.\nReminder: \n1. The action must be chosen from the given available actions. Any actions except provided available actions will be regarded as illegal.\n2. Think when necessary, try to act directly more in the process.\n---\nHere is an example.\n\nYou are in the middle of a room. Looking quickly around you, you see a cabinet 10, a cabinet 9, a cabinet 8, a cabinet 7, a cabinet 6, a cabinet 5, a cabinet 4, a cabinet 3, a cabinet 2, a cabinet 1, a coffeemachine 1, a countertop 3, a countertop 2, a countertop 1, a diningtable 1, a drawer 6, a drawer 5, a drawer 4, a drawer 3, a drawer 2, a drawer 1, a fridge 1, a garbagecan 1, a microwave 1, a sinkbasin 1, a stoveburner 4, a stoveburner 3, a stoveburner 2, a stoveburner 1, and a toaster 1.\nYour task is to: heat some egg and put it in diningtable.\nThought: To solve the task, I need to find and take an egg, then heat it with microwave, then put it in diningtable. First I need to find an egg. An egg is more likely to appear in fridge (1), countertop (1-3), diningtable (1), stoveburner (1-4), toaster (1), garbagecan (1), cabinet (1-10). I can check one by one, starting with fridge 1.\nAction: open fridge 1\nObservation: You open the fridge 1. The fridge 1 is open. In it, you see a lettuce 2, a mug 2, and a potato 3.\n\nAction: go to countertop 1\nObservation: On the countertop 1, you see a bread 1, a fork 1, and a saltshaker 1.\n\nAction: go to countertop 2\nObservation: On the countertop 2, you see nothing.\n\nAction: go to countertop 3\nObservation: On the countertop 3, you see a bowl 1, a butterknife 1, a egg 2, a kettle 2, a plate 1, a sink 1, and a spatula 2.\n\nThought: Now I find an egg (2). Next, I need to take it.\nAction: take egg 2 from countertop 3\nObservation: You pick up the egg 2 from the countertop 3.\n\nThought: Now I take an egg (2). Next, I need go to a microwave (1) and heat it.\nAction: go to microwave 1\nObservation: The microwave 1 is closed.\n\nAction: heat egg 2 with microwave 1\nObservation: You heat the egg 2 using the microwave 1.\n\nThought: Now I heat an egg (2). Next, I need to put it in/on diningtable 1.\nAction: go to diningtable 1\nObservation: On the diningtable 1, you see a apple 2, a bread 3, a egg 1, a kettle 1, a knife 1, a mug 1, a papertowelroll 1, a peppershaker 2, a potato 1, a soapbottle 1, and a spatula 1.\n\nAction: put egg 2 in/on diningtable 1\nObservation: You put the egg 2 in/on the diningtable 1.\n\n\n---\n\nNow, it's your turn and here is the task.\nYou are in the middle of a room. Looking quickly around you, you see a cabinet 6, a cabinet 5, a cabinet 4, a cabinet 3, a cabinet 2, a cabinet 1, a coffeemachine 1, a countertop 3, a countertop 2, a countertop 1, a drawer 3, a drawer 2, a drawer 1, a fridge 1, a garbagecan 1, a microwave 1, a shelf 3, a shelf 2, a shelf 1, a sinkbasin 1, a stoveburner 4, a stoveburner 3, a stoveburner 2, a stoveburner 1, and a toaster 1.\nYour task is to: heat some apple and put it in fridge.\n\nAdditional note:\nFind the object, pick it up, and go to a microwave. Heat the object with the microwave, then go to the place named in the task and put it there."
+      },
+      {
+        "role": "assistant",
+        "content": "Thought: The apple is likely to be found in the fridge (1), countertop (1-3), or shelf (1-3). I'll start by checking the fridge.\nAction: go to fridge 1"
+      },
+      {
+        "role": "user",
+        "content": "Observation: You arrive at fridge 1. The fridge 1 is closed."
+      },
+      {
+        "role": "assistant",
+        "content": "Action: open fridge 1"
+      },
+      {
+        "role": "user",
+        "content": "Observation: You open the fridge 1. The fridge 1 is open. In it, you see a bread 3, a bread 2, a bread 1, a lettuce 1, a tomato 2, and a tomato 1."
+      },
+      {
+        "role": "assistant",
+        "content": "Thought: The apple was not in the fridge. Next, I will check the countertops.\nAction: go to countertop 1"
+      },
+      {
+        "role": "user",
+        "content": "Observation: You arrive at countertop 1. On the countertop 1, you see a cellphone 1, a creditcard 3, a creditcard 1, and a pan 1."
+      },
+      {
+        "role": "assistant",
+        "content": "Thought: The apple is not on countertop 1. I will now check countertop 2.\nAction: go to countertop 2"
+      },
+      {
+        "role": "user",
+        "content": "Observation: You arrive at countertop 2. On the countertop 2, you see a creditcard 2, a knife 2, a knife 1, a statue 1, and a tomato 3."
+      },
+      {
+        "role": "assistant",
+        "content": "Thought: The apple is not on countertop 2. I will now check countertop 3.\nAction: go to countertop 3"
+      },
+      {
+        "role": "user",
+        "content": "Observation: You arrive at countertop 3. On the countertop 3, you see a bowl 2, a bowl 1, a butterknife 1, a cellphone 3, a cellphone 2, a cup 1, a houseplant 1, a knife 3, a plate 3, a soapbottle 2, a spatula 1, a spoon 1, a vase 3, and a vase 2."
+      },
+      {
+        "role": "assistant",
+        "content": "Thought: The apple is not on countertop 3. I will now check the shelves.\nAction: go to shelf 1"
+      },
+      {
+        "role": "user",
+        "content": "Observation: You arrive at shelf 1. On the shelf 1, you see a papertowelroll 1, a saltshaker 1, and a statue 2."
+      },
+      {
+        "role": "assistant",
+        "content": "Thought: The apple is not on shelf 1. I will now check shelf 2.\nAction: go to shelf 2"
+      },
+      {
+        "role": "user",
+        "content": "Observation: You arrive at shelf 2. On the shelf 2, you see a dishsponge 3, a mug 1, and a vase 1."
+      },
+      {
+        "role": "assistant",
+        "content": "Thought: The apple is not on shelf 2. I will now check shelf 3.\nAction: go to shelf 3"
+      },
+      {
+        "role": "user",
+        "content": "Observation: You arrive at shelf 3. On the shelf 3, you see nothing."
+      },
+      {
+        "role": "assistant",
+        "content": "Thought: The apple is not on any of the shelves. I will now check the garbage can.\nAction: go to garbagecan 1"
+      },
+      {
+        "role": "user",
+        "content": "Observation: You arrive at garbagecan 1. On the garbagecan 1, you see a apple 2, a apple 1, a egg 2, a egg 1, a potato 2, and a potato 1."
+      },
+      {
+        "role": "assistant",
+        "content": "Action: take apple 1 from garbagecan 1"
+      },
+      {
+        "role": "user",
+        "content": "Observation: You pick up the apple 1 from the garbagecan 1."
+      },
+      {
+        "role": "assistant",
+        "content": "Action: go to microwave 1"
+      },
+      {
+        "role": "user",
+        "content": "Observation: You arrive at microwave 1. The microwave 1 is closed."
+      },
+      {
+        "role": "assistant",
+        "content": "Action: open microwave 1"
+      },
+      {
+        "role": "user",
+        "content": "Observation: You open the microwave 1. The microwave 1 is open. In it, you see nothing."
+      },
+      {
+        "role": "assistant",
+        "content": "Action: heat apple 1 with microwave 1"
+      },
+      {
+        "role": "user",
+        "content": "Observation: You heat the apple 1 using the microwave 1."
+      },
+      {
+        "role": "assistant",
+        "content": "Action: go to fridge 1"
+      },
+      {
+        "role": "user",
+        "content": "Observation: You arrive at fridge 1. The fridge 1 is open. In it, you see a bread 3, a bread 2, a bread 1, a lettuce 1, a tomato 2, and a tomato 1."
+      },
+      {
+        "role": "assistant",
+        "content": "Action: put apple 1 in/on fridge 1"
+      },
+      {
+        "role": "user",
+        "content": "Observation: You move the apple 1 to the fridge 1."
+      }
+    ]
+  },
+  "protocol_hash": "890b70a4c744c893531e7ee4752a9d528513fd2efc7f134656b7aea5cbb7bbc8",
+  "condition": "operational-correct"
+}
